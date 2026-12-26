@@ -1,0 +1,53 @@
+{
+  "compositionId": "script1",
+  "title": "The Door Nobody Locks",
+  "preset": "full-cinema",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "duration": 21.5,
+  "audio": {
+    "id": "bgm",
+    "src": "../../default_bgm.m4a",
+    "start": 0,
+    "duration": 21.5,
+    "volume": 0.92
+  },
+  "scenes": [
+    {
+      "src": "../../script1-the-door-nobody-locks/01.jpg",
+      "duration": 3.0,
+      "caption": "THE KINDEST PEOPLE BREAK FIRST"
+    },
+    {
+      "src": "../../script1-the-door-nobody-locks/02.jpg",
+      "duration": 2.5,
+      "caption": "BECAUSE THEY NEVER LOCK THE DOOR"
+    },
+    {
+      "src": "../../script1-the-door-nobody-locks/03.jpg",
+      "duration": 3.0,
+      "caption": "STOP GIVING EVERYONE A SEAT"
+    },
+    {
+      "src": "../../script1-the-door-nobody-locks/04.jpg",
+      "duration": 3.0,
+      "caption": "AT A TABLE THEY NEVER BUILT"
+    },
+    {
+      "src": "../../script1-the-door-nobody-locks/05.jpg",
+      "duration": 3.0,
+      "caption": "NOT EVERY CALL NEEDS AN ANSWER"
+    },
+    {
+      "src": "../../script1-the-door-nobody-locks/06.jpg",
+      "duration": 3.0,
+      "caption": "NOT EVERY ENDING NEEDS CLOSURE"
+    },
+    {
+      "src": "../../script1-the-door-nobody-locks/07.jpg",
+      "duration": 4.0,
+      "caption": "PROTECT YOUR PEACE BEFORE IT BECOMES SILENCE"
+    }
+  ]
+}

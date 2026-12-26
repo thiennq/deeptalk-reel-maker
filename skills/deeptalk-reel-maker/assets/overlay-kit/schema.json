@@ -1,0 +1,237 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://yourchannel.local/overlay-kit/schema.json",
+  "title": "HyperFrames Overlay Kit Configuration",
+  "type": "object",
+  "required": ["compositionId", "title", "scenes"],
+  "properties": {
+    "compositionId": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9_-]+$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "preset": {
+      "type": "string",
+      "enum": ["classic", "moody-vignette", "soft-ending", "full-cinema"],
+      "default": "classic"
+    },
+    "width": {
+      "type": "integer",
+      "minimum": 360,
+      "maximum": 3840,
+      "default": 1080
+    },
+    "height": {
+      "type": "integer",
+      "minimum": 640,
+      "maximum": 3840,
+      "default": 1920
+    },
+    "fps": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 120,
+      "default": 30
+    },
+    "duration": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "audio": {
+      "type": ["object", "null"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "default": "bgm" },
+        "src": { "type": "string", "minLength": 1 },
+        "start": { "type": "number", "minimum": 0, "default": 0 },
+        "duration": { "type": "number", "exclusiveMinimum": 0 },
+        "volume": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.9 }
+      },
+      "required": ["src"]
+    },
+    "scenes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["src", "duration"],
+        "properties": {
+          "id": { "type": "string" },
+          "src": { "type": "string", "minLength": 1 },
+          "start": { "type": "number", "minimum": 0 },
+          "duration": { "type": "number", "exclusiveMinimum": 0 },
+          "caption": { "type": ["string", "null"] },
+          "alt": { "type": "string" }
+        }
+      }
+    },
+    "captions": {
+      "type": ["array", "null"],
+      "items": {
+        "type": "object",
+        "required": ["text", "start", "duration"],
+        "properties": {
+          "id": { "type": "string" },
+          "text": { "type": "string", "minLength": 1 },
+          "start": { "type": "number", "minimum": 0 },
+          "duration": { "type": "number", "exclusiveMinimum": 0 }
+        }
+      }
+    },
+    "effects": {
+      "type": "object",
+      "properties": {
+        "fireflies": {
+          "type": "object",
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "seed": { "type": "integer" },
+            "count": { "type": "integer", "minimum": 0, "maximum": 120 },
+            "radiusMin": { "type": "number", "minimum": 0.5 },
+            "radiusMax": { "type": "number", "minimum": 0.5 },
+            "opacityMin": { "type": "number", "minimum": 0, "maximum": 1 },
+            "opacityMax": { "type": "number", "minimum": 0, "maximum": 1 },
+            "speedX": { "type": "number" },
+            "speedY": { "type": "number" },
+            "swayAmp": { "type": "number", "minimum": 0 },
+            "swayFreq": { "type": "number", "minimum": 0 },
+            "blinkFreqMin": { "type": "number", "minimum": 0 },
+            "blinkFreqMax": { "type": "number", "minimum": 0 },
+            "colors": {
+              "type": "array",
+              "items": { "type": "string" },
+              "minItems": 1
+            },
+            "activeRanges": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["start", "end"],
+                "properties": {
+                  "start": { "type": "number", "minimum": 0 },
+                  "end": { "type": "number", "minimum": 0 },
+                  "opacity": { "type": "number", "minimum": 0, "maximum": 1, "default": 1 }
+                }
+              }
+            }
+          }
+        },
+        "dust": {
+          "type": "object",
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "seed": { "type": "integer" },
+            "cadenceFps": { "type": "number", "minimum": 0, "maximum": 60 },
+            "minSpecks": { "type": "integer", "minimum": 0 },
+            "maxSpecks": { "type": "integer", "minimum": 0 },
+            "radiusMin": { "type": "number", "minimum": 0.2 },
+            "radiusMax": { "type": "number", "minimum": 0.2 },
+            "opacityMin": { "type": "number", "minimum": 0, "maximum": 1 },
+            "opacityMax": { "type": "number", "minimum": 0, "maximum": 1 },
+            "organicBlobs": { "type": "boolean" },
+            "scratches": {
+              "type": "object",
+              "properties": {
+                "enabled": { "type": "boolean" },
+                "probability": { "type": "number", "minimum": 0, "maximum": 1 },
+                "opacity": { "type": "number", "minimum": 0, "maximum": 1 },
+                "minLen": { "type": "number", "minimum": 1 },
+                "maxLen": { "type": "number", "minimum": 1 },
+                "lineWidth": { "type": "number", "minimum": 0.2 }
+              }
+            },
+            "hairs": {
+              "type": "object",
+              "properties": {
+                "enabled": { "type": "boolean" },
+                "probability": { "type": "number", "minimum": 0, "maximum": 1 },
+                "opacity": { "type": "number", "minimum": 0, "maximum": 1 },
+                "minLen": { "type": "number", "minimum": 1 },
+                "maxLen": { "type": "number", "minimum": 1 },
+                "curveAmp": { "type": "number", "minimum": 0 },
+                "lineWidth": { "type": "number", "minimum": 0.2 }
+              }
+            }
+          }
+        },
+        "grain": {
+          "type": "object",
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "seed": { "type": "integer" },
+            "mode": { "type": "string", "enum": ["cadence", "static"] },
+            "cadenceFps": { "type": "number", "minimum": 0, "maximum": 60 },
+            "tileSize": { "type": "integer", "minimum": 32, "maximum": 1024 },
+            "pixelScale": { "type": "integer", "minimum": 1, "maximum": 8 },
+            "alpha": { "type": "integer", "minimum": 0, "maximum": 40 },
+            "spread": { "type": "number", "minimum": 0, "maximum": 127 }
+          }
+        },
+        "watermark": {
+          "type": "object",
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "text": { "type": "string" },
+            "fontSize": { "type": "number", "minimum": 8, "maximum": 120 },
+            "bottomPct": { "type": "number", "minimum": 5, "maximum": 45 },
+            "opacity": { "type": "number", "minimum": 0, "maximum": 1 }
+          }
+        },
+        "vignette": {
+          "type": "object",
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "strength": { "type": "number", "minimum": 0, "maximum": 1 },
+            "innerStopPct": { "type": "number", "minimum": 0, "maximum": 100 },
+            "midStopPct": { "type": "number", "minimum": 0, "maximum": 100 },
+            "midOpacity": { "type": "number", "minimum": 0, "maximum": 1 },
+            "edgeOpacity": { "type": "number", "minimum": 0, "maximum": 1 },
+            "rgb": { "type": "string" }
+          }
+        },
+        "fadeOut": {
+          "type": "object",
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "duration": { "type": "number", "minimum": 0 },
+            "scope": { "type": "string", "enum": ["all", "background"] },
+            "ease": { "type": "string" }
+          }
+        },
+        "kenBurns": {
+          "type": "object",
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "scaleStart": { "type": "number", "minimum": 0.5, "maximum": 2.0 },
+            "scaleEnd": { "type": "number", "minimum": 0.5, "maximum": 2.0 }
+          }
+        }
+      }
+    },
+    "style": {
+      "type": "object",
+      "properties": {
+        "background": { "type": "string" },
+        "caption": {
+          "type": "object",
+          "properties": {
+            "fontSize": { "type": "number", "minimum": 16, "maximum": 120 },
+            "lineHeight": { "type": "number", "minimum": 0.8, "maximum": 2.5 },
+            "letterSpacing": { "type": "string" },
+            "obliqueDeg": { "type": "number", "minimum": -25, "maximum": 25 },
+            "maxWidth": { "type": "number", "minimum": 200, "maximum": 900 },
+            "topPct": { "type": "number", "minimum": 15, "maximum": 75 },
+            "heightPct": { "type": "number", "minimum": 8, "maximum": 40 },
+            "color": { "type": "string" },
+            "transition": { "type": "string", "enum": ["hard-cut", "soft-fade"] },
+            "fadeIn": { "type": "number", "minimum": 0 },
+            "fadeOut": { "type": "number", "minimum": 0 },
+            "liftPx": { "type": "number" }
+          }
+        }
+      }
+    }
+  }
+}

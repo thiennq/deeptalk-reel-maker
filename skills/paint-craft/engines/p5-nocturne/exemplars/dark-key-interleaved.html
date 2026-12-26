@@ -1,0 +1,75 @@
+<!-- @ground_tone: dark -->
+<!-- @archetype: dark-key-interleaved -->
+<!-- @summary: Multi-plane nocturne demonstrating interleaved BLEND/ADD depth, plane-seam sealing, and locked lightSide shading -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Exemplar: Dark-Key Interleaved Depth Planes</title>
+  <script src="/vendor/p5.min.js"></script>
+  <script src="/vendor/p5.brush.js"></script>
+  <script src="/vendor/nocturne-kit.js"></script>
+  <style>
+    html, body { margin: 0; padding: 0; width: 1080px; height: 1920px; overflow: hidden; background: #090d16; }
+    canvas { display: block; width: 1080px !important; height: 1920px !important; }
+  </style>
+</head>
+<body>
+<script>
+MyPainting.renderScene({ seed: 303, background: "#090d16" }, (k) => {
+  // Plane 1: Far night window backdrop + background ADD bokeh (fires BEFORE rain, sill, and cup!)
+  k.graded([[0, "#070b14"], [320, "#101a2c"], [620, "#1a2940"], [670, "#111824"]]);
+  for (const [x, w, h] of [[15, 110, 260], [140, 95, 210], [260, 125, 290], [405, 120, 240]]) {
+    k.wash([[x, 650], [x, 650 - h], [x + w, 650 - h], [x + w, 650]], "#0c1320", 220);
+  }
+  for (let i = 0; i < 24; i++) {
+    const bx = k.R(30, 510), by = k.R(140, 610), br = k.R(16, 44);
+    const col = k.chance(0.7) ? "#f4b056" : (k.chance(0.5) ? "#e8784e" : "#8ec5f0");
+    k.bokehAdd(bx, by, br, col, k.R(60, 125));
+  }
+  k.rain(160, "#9ab5d6", { len: [24, 72], slope: 0.04, alpha: [26, 70], w: 1.0, y0: 0, y1: 650 });
+  for (let i = 0; i < 55; i++) {
+    const dx = k.R(20, 520), dy = k.R(30, 630);
+    k.wash(k.blob(dx, dy, k.R(1.6, 3.6), k.R(2.2, 5.0), 8, 0.08), "#dce9f8", k.R(70, 155));
+  }
+  k.wash([[0, 632], [540, 632], [540, 668], [0, 668]], "#171419", 255);
+  k.stroke([[0, 634], [540, 634]], 3, "#5a4638", 160, 1);
+
+  // Plane 2: Foreground tabletop surface + mid-stack light pool (light at x=175 -> lightSide: -1 on cup)
+  k.graded([[665, "#261810"], [790, "#3b2416"], [960, "#1c110b"]], { bands: 36, amp: 5 });
+  for (let y = 682; y < 950; y += 18) {
+    k.dryStroke([[0, y], [270, y + k.G(0, 3)], [540, y + k.G(0, 4)]], 2.2, "#190e08", 110, { fibers: 3 });
+  }
+  k.lightSource(175, 580, {
+    r: 230, color: "#f0ad54", addAlpha: 95, coreR: 1, alpha: 9,
+    poolOpts: { x: 255, y: 785, rx: 195, ry: 68, alpha: 95, color: "#e6a452" },
+  });
+
+  // Plane 3: Grounded 3D hero vessel (contactShadow -> saucer -> handle -> lathe -> rim -> glow -> bridging steam)
+  k.contactShadow(255, 818, 108, 26, 175, "#0d0704");
+  k.wash(k.blob(255, 804, 104, 24, 24, 0.01), "#b8a894", 255);
+  k.wash(k.blob(255, 800, 96, 20, 24, 0.01), "#e5d9c6", 255);
+  k.stroke([[322, 718], [362, 725], [365, 762], [320, 774]], 11, "#cfc0aa", 255, 0.85, 0.3);
+  k.stroke([[322, 720], [356, 728], [358, 758], [320, 770]], 5, "#6b5a4b", 160, 0.85, 0.3);
+  k.lathe(255, 696, 802, (t) => k.lerp(72, 54, Math.pow(t, 1.35)), "#f3e8d6", "#5e4e42", {
+    slices: 26, lightSide: -1, specHex: "#fffaf0", specAlpha: 145,
+  });
+  k.wash(k.blob(255, 696, 72, 16, 24, 0.01), "#f5ebdc", 255);
+  k.wash(k.blob(255, 697, 64, 13, 24, 0.01), "#2b160c", 255);
+  k.glowAdd(238, 696, 28, "#f0b464", { maxAlpha: 75, sy: 0.35 });
+
+  for (let s = 0; s < 4; s++) {
+    const sx = 232 + s * 16;
+    const path = [];
+    for (let j = 0; j < 10; j++) {
+      const t = j / 9;
+      path.push([sx + Math.sin(t * 4.5 + s) * 14, k.lerp(686, 535 - s * 12, t)]);
+    }
+    k.dryStroke(path, 14, "#e6edf5", 46, { fibers: 4, jitter: 3, taper: 0.15 });
+  }
+
+  k.paperTooth({ count: 2400, tone: "dark" });
+});
+</script>
+</body>
+</html>

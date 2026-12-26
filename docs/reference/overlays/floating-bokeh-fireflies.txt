@@ -1,0 +1,24 @@
+Overlay: Floating Bokeh / Fireflies
+Category: Atmospheric Particle Overlay
+
+Overview
+--------
+Soft, glowing circular bokeh orbs resembling floating fireflies or dust motes drifting gently across the vertical 9:16 frame. Adds subtle atmospheric motion and depth to static illustrations.
+
+Visual Characteristics
+----------------------
+- Shape: Soft-edged glowing circles / blurred bokeh orbs with a gentle outer halo.
+- Color Palette: Pale yellow-green (lime/chartreuse tint) to warm golden-yellow and occasional off-white/ivory highlights.
+- Size: Small to medium, with mixed particle sizes appearing within the same frame (tiny specks alongside larger soft orbs).
+- Density: Sparse to light-medium — typically 1 to 8 clearly visible orbs per frame (occasionally up to ~10 in darker open-sky scenes).
+- Visibility / Contrast: Subtle to moderately prominent. Stands out most clearly against dark backgrounds, night skies, forest shadows, and flat solid-colored skies (navy, teal, olive green); blends into or becomes faint over bright, warm-toned, or busy scenes.
+
+Placement & Coverage
+--------------------
+- Distributed unevenly and organically across the entire frame, most noticeable in the upper half, open sky regions, tree canopies, water surfaces, and dark edges/corners.
+- Can remain faintly visible during ending fade-to-black sequences or fade out smoothly alongside the background.
+
+Motion & Temporal Behavior
+--------------------------
+- Active continuously from start to finish.
+- Particle positions, visibility, and brightness shift gradually over time, creating a gentle floating, drifting, and softly pulsing/blinking feel without a harsh directional sweep.

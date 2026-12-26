@@ -1,0 +1,255 @@
+{
+  "version": 1,
+  "defaults": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "audio": null,
+    "effects": {
+      "fireflies": {
+        "enabled": true,
+        "seed": 20261225,
+        "count": 18,
+        "radiusMin": 5,
+        "radiusMax": 17,
+        "opacityMin": 0.16,
+        "opacityMax": 0.42,
+        "speedX": 18,
+        "speedY": -16,
+        "swayAmp": 24,
+        "swayFreq": 0.55,
+        "blinkFreqMin": 0.55,
+        "blinkFreqMax": 1.65,
+        "colors": ["214, 224, 132", "162, 206, 146"],
+        "activeRanges": []
+      },
+      "dust": {
+        "enabled": true,
+        "seed": 77123,
+        "cadenceFps": 12,
+        "minSpecks": 2,
+        "maxSpecks": 6,
+        "radiusMin": 1.2,
+        "radiusMax": 4.0,
+        "opacityMin": 0.14,
+        "opacityMax": 0.36,
+        "organicBlobs": true,
+        "scratches": {
+          "enabled": false,
+          "probability": 0.22,
+          "opacity": 0.18,
+          "minLen": 80,
+          "maxLen": 260,
+          "lineWidth": 1.2
+        },
+        "hairs": {
+          "enabled": false,
+          "probability": 0.18,
+          "opacity": 0.20,
+          "minLen": 36,
+          "maxLen": 115,
+          "curveAmp": 22,
+          "lineWidth": 1.1
+        }
+      },
+      "grain": {
+        "enabled": true,
+        "seed": 99173,
+        "mode": "cadence",
+        "cadenceFps": 8,
+        "tileSize": 256,
+        "pixelScale": 2,
+        "alpha": 12,
+        "spread": 55
+      },
+      "watermark": {
+        "enabled": false,
+        "text": "@YourChannel",
+        "fontSize": 28,
+        "bottomPct": 20,
+        "opacity": 0.92
+      },
+      "vignette": {
+        "enabled": false,
+        "strength": 1.0,
+        "innerStopPct": 38,
+        "midStopPct": 76,
+        "midOpacity": 0.30,
+        "edgeOpacity": 0.62,
+        "rgb": "2, 3, 6"
+      },
+      "fadeOut": {
+        "enabled": false,
+        "duration": 0.65,
+        "scope": "all",
+        "ease": "power1.inOut"
+      },
+      "kenBurns": {
+        "enabled": false,
+        "scaleStart": 1.0,
+        "scaleEnd": 1.03
+      }
+    },
+    "style": {
+      "background": "#07090d",
+      "caption": {
+        "fontSize": 42,
+        "lineHeight": 1.3,
+        "letterSpacing": "0.04em",
+        "obliqueDeg": 8,
+        "maxWidth": 460,
+        "topPct": 40,
+        "heightPct": 20,
+        "color": "rgba(247, 245, 238, 0.96)",
+        "transition": "hard-cut",
+        "fadeIn": 0.28,
+        "fadeOut": 0.22,
+        "liftPx": 10
+      }
+    }
+  },
+  "presets": {
+    "classic": {
+      "effects": {
+        "grain": {
+          "alpha": 12,
+          "cadenceFps": 8,
+          "pixelScale": 2
+        },
+        "vignette": {
+          "enabled": false
+        },
+        "fadeOut": {
+          "enabled": false
+        },
+        "dust": {
+          "scratches": {
+            "enabled": false
+          },
+          "hairs": {
+            "enabled": false
+          }
+        },
+        "kenBurns": {
+          "enabled": false
+        }
+      },
+      "style": {
+        "caption": {
+          "transition": "hard-cut"
+        }
+      }
+    },
+    "moody-vignette": {
+      "effects": {
+        "grain": {
+          "alpha": 12,
+          "cadenceFps": 8,
+          "pixelScale": 2
+        },
+        "vignette": {
+          "enabled": true,
+          "midOpacity": 0.28,
+          "edgeOpacity": 0.58
+        },
+        "fadeOut": {
+          "enabled": false
+        },
+        "dust": {
+          "scratches": {
+            "enabled": false
+          },
+          "hairs": {
+            "enabled": false
+          }
+        },
+        "kenBurns": {
+          "enabled": false
+        }
+      },
+      "style": {
+        "caption": {
+          "transition": "hard-cut"
+        }
+      }
+    },
+    "soft-ending": {
+      "effects": {
+        "grain": {
+          "alpha": 12,
+          "cadenceFps": 8,
+          "pixelScale": 2
+        },
+        "vignette": {
+          "enabled": false
+        },
+        "fadeOut": {
+          "enabled": true,
+          "duration": 0.65,
+          "scope": "background",
+          "ease": "power1.inOut"
+        },
+        "dust": {
+          "scratches": {
+            "enabled": false
+          },
+          "hairs": {
+            "enabled": false
+          }
+        },
+        "kenBurns": {
+          "enabled": false
+        }
+      },
+      "style": {
+        "caption": {
+          "transition": "soft-fade"
+        }
+      }
+    },
+    "full-cinema": {
+      "effects": {
+        "fireflies": {
+          "count": 20
+        },
+        "grain": {
+          "alpha": 14,
+          "cadenceFps": 10,
+          "pixelScale": 2,
+          "spread": 55
+        },
+        "vignette": {
+          "enabled": true,
+          "midOpacity": 0.32,
+          "edgeOpacity": 0.65
+        },
+        "fadeOut": {
+          "enabled": true,
+          "duration": 0.65,
+          "scope": "all",
+          "ease": "power1.inOut"
+        },
+        "dust": {
+          "scratches": {
+            "enabled": true,
+            "probability": 0.22
+          },
+          "hairs": {
+            "enabled": true,
+            "probability": 0.18
+          }
+        },
+        "kenBurns": {
+          "enabled": true,
+          "scaleStart": 1.0,
+          "scaleEnd": 1.03
+        }
+      },
+      "style": {
+        "caption": {
+          "transition": "soft-fade"
+        }
+      }
+    }
+  }
+}

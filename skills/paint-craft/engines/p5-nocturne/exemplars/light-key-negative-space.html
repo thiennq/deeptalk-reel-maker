@@ -1,0 +1,70 @@
+<!-- @ground_tone: light -->
+<!-- @archetype: light-key-negative-space -->
+<!-- @summary: High-key atmospheric minimalism with zero ADD calls, generous negative space, and diagonal counter-balance -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Exemplar: Light-Key Negative Space</title>
+  <script src="/vendor/p5.min.js"></script>
+  <script src="/vendor/p5.brush.js"></script>
+  <script src="/vendor/nocturne-kit.js"></script>
+  <style>
+    html, body { margin: 0; padding: 0; width: 1080px; height: 1920px; overflow: hidden; background: #cfd8e0; }
+    canvas { display: block; width: 1080px !important; height: 1920px !important; }
+  </style>
+</head>
+<body>
+<script>
+MyPainting.renderScene({ seed: 606, background: "#cfd8e0" }, (k) => {
+  // Plane 1: Luminous pale-slate mist ground (zero ADD calls; preserves bright overcast mood)
+  k.graded([[0, "#aebbc8"], [320, "#c8d3dc"], [680, "#dde4ea"], [960, "#c2cdd8"]], { bands: 64, amp: 16 });
+  k.mist(440, 120, "#f2f5f8", { count: 26, alpha: 9 });
+  k.mist(780, 70, "#97a6b5", { count: 18, alpha: 6 });
+
+  // Plane 2: Upper-left ink branch overhang leaving y=360..720 open breathing space
+  const mainBranch = [[-15, 225], [85, 245], [190, 220], [295, 260], [395, 232], [472, 248]];
+  k.stroke(mainBranch, 17, "#1a1e24", 250, 0.14, 0.25);
+  k.dryStroke(mainBranch, 12, "#3c434e", 110, { fibers: 4, jitter: 1.5 });
+  k.stroke([[145, 230], [205, 165], [278, 132]], 7.5, "#1b1f26", 240, 0.15, 0.2);
+  k.stroke([[265, 248], [322, 315], [375, 340]], 6.5, "#1b1f26", 240, 0.15, 0.2);
+
+  function mapleLeaf(x, y, size, ang, baseCol, glazeCol) {
+    const pts = [];
+    const lobes = [-1.15, -0.58, 0, 0.58, 1.15];
+    const lens = [0.58, 0.88, 1.08, 0.88, 0.58];
+    const rot = (ux, uy) => [x + ux * Math.cos(ang) - uy * Math.sin(ang), y + ux * Math.sin(ang) + uy * Math.cos(ang)];
+    pts.push(rot(0, 0));
+    for (let i = 0; i < lobes.length; i++) {
+      const a = lobes[i] - Math.PI / 2;
+      const L = size * lens[i];
+      pts.push(rot(Math.cos(a - 0.18) * L * 0.42, Math.sin(a - 0.18) * L * 0.42));
+      pts.push(rot(Math.cos(a) * L, Math.sin(a) * L));
+      pts.push(rot(Math.cos(a + 0.18) * L * 0.42, Math.sin(a + 0.18) * L * 0.42));
+    }
+    k.glazedForm(pts, baseCol, glazeCol, { alpha: 240, curvature: 0.12 });
+  }
+
+  // Plane 3: Anchored two-tone autumn leaves + lower-right diagonal counter-balance
+  const leafSpecs = [
+    [95, 245, 38, 2.3, "#9c2f2c", "#d65d46"],
+    [188, 168, 44, -0.4, "#b83b32", "#e07a4f"],
+    [262, 136, 36, 0.3, "#c47d32", "#e8b458"],
+    [292, 256, 48, 2.7, "#8f2828", "#cc4e3f"],
+    [355, 330, 42, 2.1, "#bf6f2e", "#e3a84f"],
+    [408, 232, 40, -0.2, "#a8332e", "#dc6a4c"],
+    [468, 248, 32, 0.6, "#c98536", "#ebba60"],
+  ];
+  for (const [lx, ly, sz, ang, c1, c2] of leafSpecs) {
+    const stemEnd = [lx + Math.cos(ang + Math.PI / 2) * 14, ly + Math.sin(ang + Math.PI / 2) * 14];
+    k.stroke([[lx, ly], stemEnd], 1.6, "#2c2220", 210, 0.5);
+    mapleLeaf(stemEnd[0], stemEnd[1], sz, ang, c1, c2);
+  }
+  mapleLeaf(165, 760, 26, 1.1, "#b43a32", "#de724c");
+  mapleLeaf(340, 825, 22, -0.8, "#c78034", "#e8b65a");
+
+  k.paperTooth({ count: 2600, tone: "light" });
+});
+</script>
+</body>
+</html>

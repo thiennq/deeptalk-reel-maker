@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gate 1 Script Review</title>
+  <style>
+    :root {
+      --bg: #0f1116;
+      --card: #171a22;
+      --border: #2a2f3d;
+      --text: #eef0f6;
+      --muted: #9aa3b8;
+      --accent: #e4c772;
+      --ok: #38b778;
+      --revise: #e06c5c;
+      --warn: #e5a44d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(15, 17, 22, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .title-wrap h1 { margin: 0; font-size: 18px; font-weight: 700; }
+    .meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    button {
+      cursor: pointer;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #222735;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+    }
+    button:hover { background: #2d3447; }
+    button.primary {
+      background: var(--accent);
+      color: #141414;
+      border-color: var(--accent);
+    }
+    main {
+      max-width: 1080px;
+      margin: 24px auto 80px;
+      padding: 0 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+    }
+    .panel h2 { margin: 0 0 12px; font-size: 15px; color: var(--accent); }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .field-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+      display: block;
+    }
+    input[type="text"], input[type="number"], select, textarea {
+      width: 100%;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #10131a;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      padding: 9px 11px;
+    }
+    textarea { min-height: 76px; resize: vertical; }
+    .beat-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .badge {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .badge.ok { color: #7ee2b0; border-color: rgba(56,183,120,0.45); }
+    .badge.warn { color: var(--warn); border-color: rgba(229,164,77,0.5); }
+    .status-group { display: flex; gap: 8px; align-items: center; }
+    .status-btn {
+      padding: 5px 12px;
+      font-size: 12px;
+      border-radius: 999px;
+      opacity: 0.65;
+    }
+    .status-btn.active { opacity: 1; }
+    .status-btn.ok.active {
+      background: rgba(56,183,120,0.2);
+      border-color: var(--ok);
+      color: #7ee2b0;
+    }
+    .status-btn.revise.active {
+      background: rgba(224,108,92,0.2);
+      border-color: var(--revise);
+      color: #f7a296;
+    }
+    .beat-grid {
+      display: grid;
+      grid-template-columns: 1fr 120px;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    @media (max-width: 720px) {
+      .beat-grid { grid-template-columns: 1fr; }
+    }
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 720px) {
+      .two-col { grid-template-columns: 1fr; }
+    }
+    .error-banner {
+      background: rgba(224,108,92,0.16);
+      border: 1px solid var(--revise);
+      color: #f7a296;
+      padding: 14px 16px;
+      border-radius: 10px;
+      display: none;
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--ok);
+      color: #0b1410;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 10px 16px;
+      border-radius: 8px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title-wrap">
+      <h1 id="hdr-title">Gate 1 Script Review</h1>
+      <div class="meta">Số cảnh: <b id="hdr-count">0</b> · Tổng thời lượng dự kiến: <b id="hdr-dur">0.0s</b></div>
+    </div>
+    <div class="actions">
+      <button id="btn-save">Lưu gate1_feedback.json</button>
+      <button id="btn-export">Tải JSON</button>
+      <button id="btn-copy" class="primary">Copy Feedback</button>
+    </div>
+  </header>
+
+  <main>
+    <div id="error-banner" class="error-banner"></div>
+
+    <section class="panel">
+      <h2>Cấu hình chung</h2>
+      <div class="meta-grid">
+        <div>
+          <label class="field-label">Tiêu đề video</label>
+          <input type="text" id="meta-title" />
+        </div>
+        <div>
+          <label class="field-label">Artstyle preset (<code>deeptalk-art-gen</code>)</label>
+          <select id="meta-style">
+            <option value="dark-lofi-anime">dark-lofi-anime (90s Dark Lo-Fi Anime · image-generator)</option>
+            <option value="ligne-claire">ligne-claire (Indie Comic / Ligne-Claire · image-generator)</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label">Overlay preset (<code>overlay-kit</code>)</label>
+          <select id="meta-overlay">
+            <option value="classic">classic</option>
+            <option value="moody-vignette">moody-vignette</option>
+            <option value="soft-ending">soft-ending</option>
+            <option value="full-cinema">full-cinema</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label">Nhạc nền (BGM path)</label>
+          <input type="text" id="meta-bgm" />
+        </div>
+      </div>
+      <div style="margin-top:12px;">
+        <label class="field-label">Hook / Angle rationale</label>
+        <div id="meta-rationale" style="font-size:13px; color:var(--muted);">—</div>
+      </div>
+    </section>
+
+    <div id="beats-container" style="display:flex; flex-direction:column; gap:18px;"></div>
+
+    <section class="panel">
+      <h2>Ghi chú chung / Duyệt sang bước gen ảnh (Gate 2)</h2>
+      <textarea id="global-notes" placeholder="VD: Duyệt kịch bản, gen ảnh theo preset đã chọn (hoặc yêu cầu sửa tone/nhịp)..."></textarea>
+    </section>
+  </main>
+
+  <div id="toast" class="toast">Đã copy feedback!</div>
+
+  <script>
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2000);
+    }
+
+    function showError(msg) {
+      const el = document.getElementById("error-banner");
+      el.textContent = msg;
+      el.style.display = "block";
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#x27;");
+    }
+
+    function countWords(s) {
+      return s.trim() ? s.trim().split(/\s+/).length : 0;
+    }
+
+    function getProjectSlug() {
+      const m = window.location.pathname.match(/^\/projects\/([^/]+)\/gate1\/?$/);
+      return m ? decodeURIComponent(m[1]) : null;
+    }
+
+    async function boot() {
+      const slug = getProjectSlug();
+      if (!slug) {
+        showError("Không xác định được project slug từ URL (cần dạng /projects/:slug/gate1).");
+        return;
+      }
+
+      const res = await fetch(`/projects/${encodeURIComponent(slug)}/gate1.json`, { cache: "no-store" });
+      if (!res.ok) {
+        showError(`Không tải được gate1.json (HTTP ${res.status}).`);
+        return;
+      }
+      const INITIAL = await res.json();
+      const beats = Array.isArray(INITIAL.beats) ? INITIAL.beats : [];
+
+      document.title = `Gate 1 Script Review — ${INITIAL.title || slug}`;
+      document.getElementById("hdr-title").textContent = `Gate 1 Script Review — ${INITIAL.title || slug}`;
+      document.getElementById("hdr-count").textContent = String(beats.length);
+      document.getElementById("meta-rationale").textContent = INITIAL.rationale || "—";
+
+      const STORAGE_KEY = `reel_gate1_${slug}`;
+      const state = {
+        title: INITIAL.title || slug,
+        stylePreset: INITIAL.stylePreset || "dark-lofi-anime",
+        overlayPreset: INITIAL.overlayPreset || "full-cinema",
+        bgm: INITIAL.bgm || "",
+        globalNotes: "",
+        beats: {}
+      };
+
+      beats.forEach((b) => {
+        state.beats[b.id] = {
+          status: "ok",
+          text: b.text || "",
+          duration: Number(b.duration || 3.0),
+          prompt: b.prompt || "",
+          feedback: ""
+        };
+      });
+
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        if (saved && saved.beats) {
+          ["title", "stylePreset", "overlayPreset", "bgm", "globalNotes"].forEach((k) => {
+            if (typeof saved[k] === "string") state[k] = saved[k];
+          });
+          Object.keys(state.beats).forEach((id) => {
+            if (saved.beats[id]) Object.assign(state.beats[id], saved.beats[id]);
+          });
+        }
+      } catch (_err) {}
+
+      function persist() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_err) {}
+      }
+
+      function updateTotalDur() {
+        const sum = Object.values(state.beats).reduce((acc, b) => acc + (Number(b.duration) || 0), 0);
+        document.getElementById("hdr-dur").textContent = sum.toFixed(1) + "s";
+      }
+
+      const container = document.getElementById("beats-container");
+      container.innerHTML = beats.map((b) => `
+        <section class="panel beat-card" data-beat-id="${escapeHtml(b.id)}">
+          <div class="beat-head">
+            <div style="display:flex; gap:8px; align-items:center;">
+              <h2 style="margin:0">Cảnh ${escapeHtml(b.id)}</h2>
+              <span class="badge">${escapeHtml(b.role || "Beat")}</span>
+              <span class="badge wc-badge">0 từ</span>
+            </div>
+            <div class="status-group">
+              <button type="button" class="status-btn ok">OK</button>
+              <button type="button" class="status-btn revise">Cần sửa</button>
+            </div>
+          </div>
+          <div class="beat-grid">
+            <div><label class="field-label">On-screen text (ALL CAPS, 2–9 từ)</label><input type="text" class="beat-text" /></div>
+            <div><label class="field-label">Thời lượng (s)</label><input type="number" step="0.1" min="0.5" class="beat-dur" /></div>
+          </div>
+          <div class="two-col">
+            <div><label class="field-label">Scene prompt (9:16)</label><textarea class="beat-prompt"></textarea></div>
+            <div><label class="field-label">Feedback cho cảnh này</label><textarea class="beat-fb" placeholder="VD: Đổi ý câu này sắc hơn, đổi bối cảnh sang ga tàu..."></textarea></div>
+          </div>
+        </section>
+      `).join("\n");
+
+      const metaTitle = document.getElementById("meta-title");
+      const metaStyle = document.getElementById("meta-style");
+      const metaOverlay = document.getElementById("meta-overlay");
+      const metaBgm = document.getElementById("meta-bgm");
+      const globalNotes = document.getElementById("global-notes");
+
+      metaTitle.value = state.title;
+      metaStyle.value = state.stylePreset;
+      metaOverlay.value = state.overlayPreset;
+      metaBgm.value = state.bgm;
+      globalNotes.value = state.globalNotes;
+
+      metaTitle.addEventListener("input", () => { state.title = metaTitle.value; persist(); });
+      metaStyle.addEventListener("change", () => { state.stylePreset = metaStyle.value; persist(); });
+      metaOverlay.addEventListener("change", () => { state.overlayPreset = metaOverlay.value; persist(); });
+      metaBgm.addEventListener("input", () => { state.bgm = metaBgm.value; persist(); });
+      globalNotes.addEventListener("input", () => { state.globalNotes = globalNotes.value; persist(); });
+
+      document.querySelectorAll(".beat-card").forEach((card) => {
+        const id = card.dataset.beatId;
+        const textEl = card.querySelector(".beat-text");
+        const durEl = card.querySelector(".beat-dur");
+        const promptEl = card.querySelector(".beat-prompt");
+        const fbEl = card.querySelector(".beat-fb");
+        const wcBadge = card.querySelector(".wc-badge");
+        const okBtn = card.querySelector(".status-btn.ok");
+        const revBtn = card.querySelector(".status-btn.revise");
+
+        function syncWordBadge() {
+          const wc = countWords(state.beats[id].text);
+          wcBadge.textContent = wc + " từ";
+          wcBadge.classList.toggle("ok", wc >= 2 && wc <= 9);
+          wcBadge.classList.toggle("warn", wc < 2 || wc > 9);
+        }
+        function syncStatus() {
+          okBtn.classList.toggle("active", state.beats[id].status === "ok");
+          revBtn.classList.toggle("active", state.beats[id].status === "revise");
+        }
+
+        textEl.value = state.beats[id].text;
+        durEl.value = state.beats[id].duration;
+        promptEl.value = state.beats[id].prompt;
+        fbEl.value = state.beats[id].feedback;
+        syncWordBadge();
+        syncStatus();
+
+        textEl.addEventListener("input", () => { state.beats[id].text = textEl.value; syncWordBadge(); persist(); });
+        durEl.addEventListener("input", () => { state.beats[id].duration = parseFloat(durEl.value) || 0; updateTotalDur(); persist(); });
+        promptEl.addEventListener("input", () => { state.beats[id].prompt = promptEl.value; persist(); });
+        fbEl.addEventListener("input", () => {
+          state.beats[id].feedback = fbEl.value;
+          if (fbEl.value.trim() && state.beats[id].status === "ok") {
+            state.beats[id].status = "revise";
+            syncStatus();
+          }
+          persist();
+        });
+        okBtn.addEventListener("click", () => { state.beats[id].status = "ok"; syncStatus(); persist(); });
+        revBtn.addEventListener("click", () => { state.beats[id].status = "revise"; syncStatus(); persist(); });
+      });
+
+      updateTotalDur();
+
+      function buildPayload() {
+        return {
+          gate: 1,
+          slug,
+          title: state.title.trim(),
+          stylePreset: state.stylePreset,
+          overlayPreset: state.overlayPreset,
+          bgm: state.bgm.trim(),
+          globalNotes: state.globalNotes.trim(),
+          beats: beats.map((b) => ({
+            id: b.id,
+            status: state.beats[b.id].status,
+            duration: Number(state.beats[b.id].duration) || 3.0,
+            text: state.beats[b.id].text.trim(),
+            prompt: state.beats[b.id].prompt.trim(),
+            feedback: state.beats[b.id].feedback.trim()
+          }))
+        };
+      }
+
+      function buildMarkdown(p) {
+        const lines = [
+          `# Gate 1 Feedback — ${p.title}`,
+          `- Style: ${p.stylePreset} | Overlay: ${p.overlayPreset} | BGM: ${p.bgm || "none"}`,
+        ];
+        if (p.globalNotes) lines.push(`- Ghi chú chung: ${p.globalNotes}`);
+        lines.push("", "## Beats");
+        p.beats.forEach((b) => {
+          const tag = b.status === "ok" ? "OK" : "REVISE";
+          const fb = b.feedback ? ` | Feedback: ${b.feedback}` : "";
+          lines.push(`- Beat ${b.id} [${tag}] (${b.duration}s) — "${b.text}"${fb}`);
+        });
+        return lines.join("\n");
+      }
+
+      document.getElementById("btn-save").addEventListener("click", async () => {
+        try {
+          const r = await fetch(`/projects/${encodeURIComponent(slug)}/gate1-feedback`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(buildPayload(), null, 2),
+          });
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          showToast("Đã lưu gate1_feedback.json vào thư mục project!");
+        } catch (err) {
+          showError(`Lỗi lưu feedback: ${err.message}`);
+        }
+      });
+
+      document.getElementById("btn-copy").addEventListener("click", async () => {
+        const md = buildMarkdown(buildPayload());
+        try {
+          await navigator.clipboard.writeText(md);
+          showToast("Đã copy Gate 1 feedback!");
+        } catch (_err) {
+          prompt("Copy nội dung feedback bên dưới:", md);
+        }
+      });
+
+      document.getElementById("btn-export").addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify(buildPayload(), null, 2)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "gate1_feedback.json";
+        a.click();
+        URL.revokeObjectURL(a.href);
+        showToast("Đã tải gate1_feedback.json!");
+      });
+    }
+
+    boot().catch((err) => showError(`Lỗi khởi tạo Gate 1: ${err.message}`));
+  </script>
+</body>
+</html>

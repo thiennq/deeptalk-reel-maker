@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gate 2 Review</title>
+  <style>
+    @font-face {
+      font-family: "CaptionHand";
+      src: url("/fonts/patrick-hand.ttf") format("truetype");
+      font-weight: 400 700;
+    }
+    :root {
+      --bg: #0f1116;
+      --card: #171a22;
+      --border: #2a2f3d;
+      --text: #eef0f6;
+      --muted: #9aa3b8;
+      --accent: #e4c772;
+      --ok: #38b778;
+      --revise: #e06c5c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(15, 17, 22, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .title-wrap h1 { margin: 0; font-size: 18px; font-weight: 700; }
+    .meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    button {
+      cursor: pointer;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #222735;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    button:hover { background: #2d3447; }
+    button.primary {
+      background: var(--accent);
+      color: #141414;
+      border-color: var(--accent);
+    }
+    button.primary:hover { filter: brightness(1.06); }
+    main {
+      max-width: 1120px;
+      margin: 24px auto 80px;
+      padding: 0 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+    }
+    .panel h2 { margin: 0 0 12px; font-size: 15px; color: var(--accent); }
+    .voice-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 12px;
+    }
+    .voice-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: #12151c;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .voice-item.selected {
+      border-color: var(--accent);
+      background: rgba(228, 199, 114, 0.08);
+    }
+    .voice-item label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    audio { width: 100%; height: 34px; }
+    .slide-row {
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      gap: 22px;
+      align-items: stretch;
+    }
+    @media (max-width: 760px) {
+      .slide-row { grid-template-columns: 1fr; }
+    }
+    .phone-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 9 / 16;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #07090d;
+      border: 1px solid var(--border);
+    }
+    .phone-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .phone-vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(
+        ellipse 85% 75% at 50% 48%,
+        rgba(0,0,0,0) 40%,
+        rgba(2,4,8,0.55) 100%
+      );
+    }
+    .phone-caption {
+      position: absolute;
+      left: 12%;
+      right: 12%;
+      top: 41%;
+      bottom: 41%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      pointer-events: none;
+    }
+    .phone-caption span {
+      font-family: "CaptionHand", sans-serif;
+      font-style: oblique 8deg;
+      font-weight: 700;
+      font-size: 15px;
+      line-height: 1.3;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #f7f5ee;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.85), 0 0 14px rgba(0,0,0,0.6);
+      text-wrap: balance;
+    }
+    .slide-badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: rgba(0,0,0,0.72);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    .feedback-col { display: flex; flex-direction: column; gap: 12px; }
+    .feedback-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .status-group { display: flex; gap: 8px; }
+    .status-btn {
+      padding: 6px 12px;
+      font-size: 12px;
+      border-radius: 999px;
+      opacity: 0.65;
+    }
+    .status-btn.active { opacity: 1; }
+    .status-btn.ok.active {
+      background: rgba(56, 183, 120, 0.2);
+      border-color: var(--ok);
+      color: #7ee2b0;
+    }
+    .status-btn.revise.active {
+      background: rgba(224, 108, 92, 0.2);
+      border-color: var(--revise);
+      color: #f7a296;
+    }
+    .field-label { font-size: 12px; color: var(--muted); margin-bottom: 4px; display: block; }
+    input[type="text"], textarea {
+      width: 100%;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #10131a;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      padding: 10px 12px;
+    }
+    textarea { min-height: 110px; resize: vertical; }
+    details { font-size: 12px; color: var(--muted); }
+    details summary { cursor: pointer; }
+    details pre {
+      white-space: pre-wrap;
+      background: #10131a;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      margin-top: 6px;
+      font-size: 11px;
+    }
+    .error-banner {
+      background: rgba(224,108,92,0.16);
+      border: 1px solid var(--revise);
+      color: #f7a296;
+      padding: 14px 16px;
+      border-radius: 10px;
+      display: none;
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--ok);
+      color: #0b1410;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 10px 16px;
+      border-radius: 8px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 99;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title-wrap">
+      <h1 id="hdr-title">Gate 2 Review</h1>
+      <div class="meta">Artstyle: <b id="hdr-style">—</b> · Overlay: <b id="hdr-overlay">—</b> · Slides: <b id="hdr-slides">0</b> · Voices: <b id="hdr-voices">0</b></div>
+    </div>
+    <div class="actions">
+      <button id="btn-save">Lưu gate2_feedback.json</button>
+      <button id="btn-export">Tải JSON</button>
+      <button id="btn-copy" class="primary">Copy Feedback</button>
+    </div>
+  </header>
+
+  <main>
+    <div id="error-banner" class="error-banner"></div>
+    <div id="voice-container"></div>
+    <div id="slides-container" style="display:flex; flex-direction:column; gap:22px;"></div>
+    <section class="panel">
+      <h2>Ghi chú chung (tuỳ chọn)</h2>
+      <textarea id="global-notes" placeholder="VD: BGM nhỏ hơn chút, tốc độ đọc chậm lại, đổi preset sang moody-vignette..."></textarea>
+    </section>
+  </main>
+
+  <div id="toast" class="toast">Đã copy feedback!</div>
+
+  <script>
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2000);
+    }
+
+    function showError(msg) {
+      const el = document.getElementById("error-banner");
+      el.textContent = msg;
+      el.style.display = "block";
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#x27;");
+    }
+
+    function getProjectSlug() {
+      const m = window.location.pathname.match(/^\/projects\/([^/]+)\/gate2\/?$/);
+      return m ? decodeURIComponent(m[1]) : null;
+    }
+
+    function resolveProjectAsset(slug, relPath) {
+      if (!relPath) return "";
+      if (/^(https?:)?\//.test(relPath)) return relPath;
+      const cleaned = relPath.replace(/^\.\//, "");
+      return `/projects/${encodeURIComponent(slug)}/${cleaned}`;
+    }
+
+    async function boot() {
+      const slug = getProjectSlug();
+      if (!slug) {
+        showError("Không xác định được project slug từ URL (cần dạng /projects/:slug/gate2).");
+        return;
+      }
+
+      const res = await fetch(`/projects/${encodeURIComponent(slug)}/gate2.json`, { cache: "no-store" });
+      if (!res.ok) {
+        showError(`Không tải được gate2.json (HTTP ${res.status}).`);
+        return;
+      }
+      const INITIAL = await res.json();
+      const slides = Array.isArray(INITIAL.slides) ? INITIAL.slides : [];
+      const voices = Array.isArray(INITIAL.voices) ? INITIAL.voices : [];
+
+      document.title = `Gate 2 Review — ${INITIAL.title || slug}`;
+      document.getElementById("hdr-title").textContent = `Gate 2 Review — ${INITIAL.title || slug}`;
+      document.getElementById("hdr-style").textContent = INITIAL.stylePreset || "unknown";
+      document.getElementById("hdr-overlay").textContent = INITIAL.overlayPreset || "unknown";
+      document.getElementById("hdr-slides").textContent = String(slides.length);
+      document.getElementById("hdr-voices").textContent = String(voices.length);
+
+      const STORAGE_KEY = `reel_gate2_${slug}`;
+      const state = {
+        selectedVoice: voices[0] ? voices[0].id : null,
+        globalNotes: "",
+        slides: {}
+      };
+
+      slides.forEach((s) => {
+        state.slides[s.id] = {
+          status: "ok",
+          text: s.text || "",
+          feedback: ""
+        };
+      });
+
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        if (saved && saved.slides) {
+          if (saved.selectedVoice) state.selectedVoice = saved.selectedVoice;
+          if (typeof saved.globalNotes === "string") state.globalNotes = saved.globalNotes;
+          Object.keys(state.slides).forEach((id) => {
+            if (saved.slides[id]) Object.assign(state.slides[id], saved.slides[id]);
+          });
+        }
+      } catch (_err) {}
+
+      function persist() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_err) {}
+      }
+
+      if (voices.length > 0) {
+        document.getElementById("voice-container").innerHTML = `
+          <section class="panel">
+            <h2>Chọn giọng đọc (nghe thử câu đầu tiên)</h2>
+            <div class="voice-grid">
+              ${voices.map((v) => `
+                <div class="voice-item">
+                  <label><input type="radio" name="voice-choice" value="${escapeHtml(v.id)}" /> ${escapeHtml(v.label || v.id)}</label>
+                  <audio controls preload="none" src="${escapeHtml(resolveProjectAsset(slug, v.audio))}"></audio>
+                </div>
+              `).join("")}
+            </div>
+          </section>
+        `;
+      }
+
+      document.getElementById("slides-container").innerHTML = slides.map((s) => {
+        const sid = escapeHtml(s.id);
+        const imgUrl = escapeHtml(resolveProjectAsset(slug, s.image));
+        const text = escapeHtml(s.text || "");
+        const promptBlock = s.prompt
+          ? `<details><summary>Xem scene prompt</summary><pre>${escapeHtml(s.prompt)}</pre></details>`
+          : "";
+        return `
+          <section class="panel slide-row" data-slide-id="${sid}">
+            <div class="phone-frame">
+              <img src="${imgUrl}" alt="Slide ${sid}" loading="lazy" />
+              <div class="phone-vignette"></div>
+              <div class="slide-badge">Slide ${sid}</div>
+              <div class="phone-caption"><span>${text}</span></div>
+            </div>
+            <div class="feedback-col">
+              <div class="feedback-head">
+                <h2 style="margin:0">Slide ${sid}</h2>
+                <div class="status-group">
+                  <button type="button" class="status-btn ok">OK</button>
+                  <button type="button" class="status-btn revise">Cần sửa</button>
+                </div>
+              </div>
+              <div>
+                <label class="field-label">On-screen text (sửa trực tiếp để xem preview trên slide)</label>
+                <input type="text" class="caption-edit" value="${text}" />
+              </div>
+              <div>
+                <label class="field-label">Feedback cho ảnh / bố cục / câu chữ</label>
+                <textarea class="fb-edit" placeholder="VD: Đổi góc xa hơn, giảm sáng ở giữa, giữ nguyên ảnh..."></textarea>
+              </div>
+              ${promptBlock}
+            </div>
+          </section>
+        `;
+      }).join("\n");
+
+      document.querySelectorAll('input[name="voice-choice"]').forEach((radio) => {
+        if (radio.value === state.selectedVoice) {
+          radio.checked = true;
+          radio.closest(".voice-item").classList.add("selected");
+        }
+        radio.addEventListener("change", () => {
+          state.selectedVoice = radio.value;
+          document.querySelectorAll(".voice-item").forEach((el) => el.classList.remove("selected"));
+          radio.closest(".voice-item").classList.add("selected");
+          persist();
+        });
+      });
+
+      document.querySelectorAll(".slide-row").forEach((row) => {
+        const id = row.dataset.slideId;
+        const captionSpan = row.querySelector(".phone-caption span");
+        const textInput = row.querySelector(".caption-edit");
+        const fbInput = row.querySelector(".fb-edit");
+        const okBtn = row.querySelector(".status-btn.ok");
+        const revBtn = row.querySelector(".status-btn.revise");
+
+        function syncStatusUI() {
+          okBtn.classList.toggle("active", state.slides[id].status === "ok");
+          revBtn.classList.toggle("active", state.slides[id].status === "revise");
+        }
+
+        textInput.value = state.slides[id].text;
+        captionSpan.textContent = state.slides[id].text;
+        fbInput.value = state.slides[id].feedback;
+        syncStatusUI();
+
+        textInput.addEventListener("input", () => {
+          state.slides[id].text = textInput.value;
+          captionSpan.textContent = textInput.value;
+          persist();
+        });
+        fbInput.addEventListener("input", () => {
+          state.slides[id].feedback = fbInput.value;
+          if (fbInput.value.trim().length > 0 && state.slides[id].status === "ok") {
+            state.slides[id].status = "revise";
+            syncStatusUI();
+          }
+          persist();
+        });
+        okBtn.addEventListener("click", () => { state.slides[id].status = "ok"; syncStatusUI(); persist(); });
+        revBtn.addEventListener("click", () => { state.slides[id].status = "revise"; syncStatusUI(); persist(); });
+      });
+
+      const globalNotes = document.getElementById("global-notes");
+      globalNotes.value = state.globalNotes;
+      globalNotes.addEventListener("input", () => { state.globalNotes = globalNotes.value; persist(); });
+
+      function buildPayload() {
+        return {
+          gate: 2,
+          slug,
+          title: INITIAL.title || slug,
+          stylePreset: INITIAL.stylePreset || "unknown",
+          overlayPreset: INITIAL.overlayPreset || "unknown",
+          selectedVoice: state.selectedVoice,
+          globalNotes: state.globalNotes.trim(),
+          slides: slides.map((s) => ({
+            id: s.id,
+            status: state.slides[s.id].status,
+            text: state.slides[s.id].text.trim(),
+            feedback: state.slides[s.id].feedback.trim()
+          }))
+        };
+      }
+
+      function buildMarkdownSummary(payload) {
+        const lines = [
+          `# Gate 2 Feedback — ${payload.title}`,
+          `- Voice chọn: ${payload.selectedVoice || "none"}`,
+        ];
+        if (payload.globalNotes) lines.push(`- Ghi chú chung: ${payload.globalNotes}`);
+        lines.push("", "## Slides");
+        payload.slides.forEach((s) => {
+          const tag = s.status === "ok" ? "OK" : "REVISE";
+          const fb = s.feedback ? ` | Feedback: ${s.feedback}` : "";
+          lines.push(`- Slide ${s.id} [${tag}] — "${s.text}"${fb}`);
+        });
+        return lines.join("\n");
+      }
+
+      document.getElementById("btn-save").addEventListener("click", async () => {
+        try {
+          const r = await fetch(`/projects/${encodeURIComponent(slug)}/gate2-feedback`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(buildPayload(), null, 2),
+          });
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          showToast("Đã lưu gate2_feedback.json vào thư mục project!");
+        } catch (err) {
+          showError(`Lỗi lưu feedback: ${err.message}`);
+        }
+      });
+
+      document.getElementById("btn-copy").addEventListener("click", async () => {
+        const md = buildMarkdownSummary(buildPayload());
+        try {
+          await navigator.clipboard.writeText(md);
+          showToast("Đã copy feedback (dán lại vào chat)!");
+        } catch (_err) {
+          prompt("Copy nội dung feedback bên dưới:", md);
+        }
+      });
+
+      document.getElementById("btn-export").addEventListener("click", () => {
+        const jsonStr = JSON.stringify(buildPayload(), null, 2);
+        const blob = new Blob([jsonStr], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "gate2_feedback.json";
+        a.click();
+        URL.revokeObjectURL(a.href);
+        showToast("Đã tải gate2_feedback.json!");
+      });
+    }
+
+    boot().catch((err) => showError(`Lỗi khởi tạo Gate 2: ${err.message}`));
+  </script>
+</body>
+</html>

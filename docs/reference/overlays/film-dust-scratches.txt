@@ -1,0 +1,25 @@
+Overlay: Vintage Film Dust, Specks & Scratches
+Category: Film Texture Overlay
+
+Overview
+--------
+Intermittent dark debris, organic dust specks, occasional hair-like fibers, and short vintage-projector scratches that flash briefly at random positions in the frame. Replicates aged 16mm/35mm celluloid film artifacts.
+
+Visual Characteristics
+----------------------
+- Color: Black, dark brown, dark charcoal-gray, or semi-transparent dark blue-gray.
+- Shapes:
+  - Specks & Debris: Irregular small dots, soft-edged dark blotches, tiny square specks, and organic ash-like flecks.
+  - Hairs & Short Scratches (optional): Thin curved/squiggly hair-like strands or short diagonal scratches.
+  - Long Vertical Scratches: Avoided (keeps the vintage look subtle rather than overly damaged).
+- Density: Very sparse to light-medium — typically 1 to 3 noticeable artifacts when present, with many frames remaining clean.
+
+Placement & Coverage
+--------------------
+- Appears at unpredictable locations across the full frame.
+- Highly background-dependent: stands out clearly over bright, pastel, or mid-tone flat surfaces (daytime blue skies, clouds, beige/cream walls, moss/turquoise skies) and naturally recedes into dark night scenes.
+
+Motion & Temporal Behavior
+--------------------------
+- Non-persistent flashing behavior: artifacts appear briefly and vanish or jump to new random positions on subsequent ticks, distinguishing them from static artwork details.
+- Active intermittently throughout the full video duration.

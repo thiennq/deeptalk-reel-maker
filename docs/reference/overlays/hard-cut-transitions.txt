@@ -1,0 +1,21 @@
+Overlay: Hard Cut Scene Transitions (Static Illustrations)
+Category: Scene Transition / Pacing Style
+
+Overview
+--------
+Abrupt, direct hard cuts between completely static 9:16 background illustrations. Rather than using cross-dissolves, wipes, light leaks, or camera pans/zooms, visual continuity is carried by the persistent overlay stack (fireflies, grain, dust, vignette, watermark).
+
+Visual Characteristics
+----------------------
+- Cut Type: Instantaneous hard cut from one static illustration to the next.
+- Camera Motion: None — illustrations remain locked in place across consecutive seconds with no zoom, pan, or camera shake.
+- Absence of Flashy Transitions: No cross-fades, light leaks, flicker flashes, or slide/whip transitions between internal scenes.
+
+Placement & Coverage
+--------------------
+- Applies to the base background illustration layer across all scene boundaries (typically 5 to 8 distinct scenes per 15-30 second reel).
+- Caption changes can either align directly with scene cuts or swap multiple times over a single static background scene.
+
+Motion & Temporal Behavior
+--------------------------
+- Instantaneous switch at scene boundaries.

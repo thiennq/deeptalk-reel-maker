@@ -1,0 +1,62 @@
+{
+  "compositionId": "script2",
+  "title": "What Solitude Asks",
+  "preset": "moody-vignette",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "duration": 24.0,
+  "audio": null,
+  "effects": {
+    "fireflies": {
+      "colors": ["236, 206, 128", "218, 184, 112"]
+    },
+    "fadeOut": {
+      "enabled": true,
+      "duration": 0.5,
+      "scope": "background"
+    }
+  },
+  "scenes": [
+    {
+      "src": "../../script2-what-solitude-asks/01.jpg",
+      "duration": 2.5,
+      "caption": "THE WORLD TELLS YOU"
+    },
+    {
+      "src": "../../script2-what-solitude-asks/02.jpg",
+      "duration": 3.0,
+      "caption": "TO OUTRUN EVERY EMPTY NIGHT"
+    },
+    {
+      "src": "../../script2-what-solitude-asks/03.jpg",
+      "duration": 3.0,
+      "caption": "FILL IT WITH NOISE"
+    },
+    {
+      "src": "../../script2-what-solitude-asks/04.jpg",
+      "duration": 3.0,
+      "caption": "UNTIL YOU STOP HEARING YOURSELF"
+    },
+    {
+      "src": "../../script2-what-solitude-asks/05.jpg",
+      "duration": 3.0,
+      "caption": "BUT SOLITUDE ASKS SOMETHING HARDER"
+    },
+    {
+      "src": "../../script2-what-solitude-asks/06.jpg",
+      "duration": 3.0,
+      "caption": "SIT WITH THE QUIET"
+    },
+    {
+      "src": "../../script2-what-solitude-asks/07.jpg",
+      "duration": 3.0,
+      "caption": "UNTIL IT STOPS FEELING LIKE A THREAT"
+    },
+    {
+      "src": "../../script2-what-solitude-asks/08.jpg",
+      "duration": 3.5,
+      "caption": "WHAT ARE YOU STILL TRYING TO OUTRUN?"
+    }
+  ]
+}

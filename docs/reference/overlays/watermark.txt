@@ -1,0 +1,24 @@
+Overlay: Account Watermark (@YourChannel)
+Category: Branding Overlay
+
+Overview
+--------
+A small, persistent "@YourChannel" signature watermark in white cursive script, fixed at the lower-center of the frame for subtle channel attribution.
+
+Visual Characteristics
+----------------------
+- Text Content: "@YourChannel"
+- Color: Crisp white.
+- Typography: Flowing handwritten script / cursive calligraphy, thin-to-medium stroke weight, noticeably smaller than the central quote caption.
+- Background / Legibility Treatment: No background box; subtle dark drop shadow or fine dark edge separation ensures readability over bright foreground elements (such as snow, flowers, or pale roads).
+
+Placement & Coverage
+--------------------
+- Horizontally centered.
+- Vertically fixed in the lower quarter/fifth of the frame — roughly 75% to 85% from the top (about 15% to 25% above the bottom edge), sitting comfortably above standard social-platform bottom UI overlays.
+
+Motion & Temporal Behavior
+--------------------------
+- Completely static: never moves, scales, blinks, or changes position across scene cuts.
+- Visible continuously from start to finish.
+- Ending Interaction: During a background fade-to-black ending, the watermark can remain legible above the darkening illustration or dim gently alongside the caption.

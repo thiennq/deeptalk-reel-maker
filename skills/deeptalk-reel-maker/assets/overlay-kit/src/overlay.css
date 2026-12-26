@@ -1,0 +1,157 @@
+@font-face {
+  font-family: "CaptionHand";
+  src: url("../fonts/patrick-hand.ttf") format("truetype");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: "ChannelScript";
+  src: url("../fonts/dancing-script.ttf") format("truetype");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: block;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg-color, #07090d);
+}
+
+#root {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg-color, #07090d);
+}
+
+/* Scene background layer */
+.scene-clip {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.scene-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+  display: block;
+  will-change: transform, opacity;
+}
+
+/* Deterministic Canvas 2D FX layer: fireflies, film dust, scratches, hairs, grain */
+#fx-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 10;
+  pointer-events: none;
+}
+
+/* Optional subtle radial edge vignette */
+#vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 82% 72% at 50% 48%,
+    rgba(0, 0, 0, 0) var(--vig-inner, 38%),
+    rgba(var(--vig-rgb, 2, 3, 6), var(--vig-mid-op, 0.30)) var(--vig-mid, 76%),
+    rgba(var(--vig-rgb, 2, 3, 6), var(--vig-edge-op, 0.62)) 100%
+  );
+}
+
+#vignette[data-enabled="false"] {
+  display: none;
+}
+
+/* Centered quote captions in middle-third 9:16 safe zone */
+.caption-clip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--caption-top, 40%);
+  height: var(--caption-height, 20%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 160px;
+  z-index: 20;
+  pointer-events: none;
+}
+
+.caption-inner {
+  text-align: center;
+  will-change: opacity, transform;
+}
+
+.caption-text {
+  font-family: "CaptionHand", sans-serif;
+  font-size: var(--caption-size, 42px);
+  line-height: var(--caption-lh, 1.3);
+  letter-spacing: var(--caption-ls, 0.04em);
+  text-transform: uppercase;
+  font-style: oblique var(--caption-oblique, 8deg);
+  color: var(--caption-color, rgba(247, 245, 238, 0.96));
+  text-shadow:
+    0 2px 10px rgba(0, 0, 0, 0.72),
+    0 0 22px rgba(0, 0, 0, 0.48);
+  max-width: var(--caption-max-width, 460px);
+  text-wrap: balance;
+}
+
+/* Optional bottom-center cursive watermark above platform chrome */
+#watermark {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: var(--wm-bottom, 20%);
+  text-align: center;
+  z-index: 22;
+  pointer-events: none;
+  font-family: "ChannelScript", cursive;
+  font-size: var(--wm-size, 28px);
+  letter-spacing: 0.02em;
+  color: rgba(247, 245, 238, var(--wm-opacity, 0.92));
+  text-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.7),
+    0 0 16px rgba(0, 0, 0, 0.42);
+}
+
+#watermark[data-enabled="false"] {
+  display: none;
+}
+
+/* Optional fade-to-black layer: z-index 15 (background) or 30 (all) */
+#fade-black {
+  position: absolute;
+  inset: 0;
+  background: #000000;
+  opacity: 0;
+  z-index: var(--fade-z, 30);
+  pointer-events: none;
+}
+
+#fade-black[data-enabled="false"] {
+  display: none;
+}

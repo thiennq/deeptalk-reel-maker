@@ -1,0 +1,22 @@
+Overlay: Smiley Face Sticker / Logo Overlay
+Category: Branding / Sticker Overlay
+
+Overview
+--------
+A bright, flat graphic yellow smiley face sticker placed in the lower-center branding slot as an alternative to the "@YourChannel" script watermark.
+
+Visual Characteristics
+----------------------
+- Shape: Circular smiley face badge with two vertical oval eyes and a curved smiling mouth.
+- Colors: Bright yellow circle fill, red-orange outer outline (with a subtle thin inner border/shadow detail), and dark red / red-orange eyes and mouth.
+- Clarity: Crisp, high-contrast graphic overlaid directly on top of characters and scenery.
+
+Placement & Coverage
+--------------------
+- Horizontally centered.
+- Vertically fixed in the lower fifth of the frame (~80% from the top), occupying the same lower-center slot normally reserved for the "@YourChannel" watermark.
+
+Motion & Temporal Behavior
+--------------------------
+- Completely static: locked to a single fixed position with no scaling, rotation, bounce, or opacity change.
+- Visible continuously from start to finish.

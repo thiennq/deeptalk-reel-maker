@@ -1,0 +1,21 @@
+Overlay: Subtle Edge Vignette
+Category: Color & Framing Overlay
+
+Overview
+--------
+A soft, gradual darkening around the four corners and outer edges of the frame that gently draws focus toward the center subject and quote caption without creating a harsh border.
+
+Visual Characteristics
+----------------------
+- Color / Tone: Neutral black, deep charcoal, or dark blue-black that blends organically into the illustration's color palette.
+- Gradient Falloff: Smooth, feathered radial gradient from the outer corners/edges inward — never a hard ring or heavy spotlight.
+- Intensity: Very subtle to moderate (delicate enough to feel like natural lens falloff rather than an aggressive filter).
+
+Placement & Coverage
+--------------------
+- Applied around all four corners and outer frame edges, leaving the center region (subject + quote caption) bright and clear.
+- Most noticeable on open, uniform backgrounds such as flat blue, moss-green, or turquoise skies and open lower corners.
+
+Motion & Temporal Behavior
+--------------------------
+- Completely static across the entire video duration; does not pulse, animate, or change shape between scenes.

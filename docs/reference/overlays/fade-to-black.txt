@@ -1,0 +1,21 @@
+Overlay: Fade to Black Ending
+Category: Transition Overlay
+
+Overview
+--------
+An ending transition on the final second of the video that darkens the frame to black, providing a reflective closing beat. Supports two distinct layering modes: background-first darkening (leaving text/watermark visible longer) and full-frame blackout.
+
+Visual Characteristics
+----------------------
+- Color: Solid black darkening layer.
+- Layering Modes:
+  1. Background-Scoped Darkening: The background illustration fades rapidly to near-black or pure black while the quote caption and "@YourChannel" watermark remain bright or dim more slowly on top.
+  2. Full-Frame Blackout: The entire frame — including artwork, caption, and watermark — transitions completely to black on the final beat.
+
+Placement & Coverage
+--------------------
+- Full 9:16 canvas coverage, positioned either between the background illustration and typography layers (background-scoped) or above all layers (full-frame).
+
+Motion & Temporal Behavior
+--------------------------
+- Occurs strictly at the tail/outro of the video (roughly the last ~0.5 to 1.0 second); not used between internal scenes.

@@ -1,0 +1,22 @@
+Overlay: Film Grain / Analog Noise
+Category: Film Texture Overlay
+
+Overview
+--------
+A uniform analog film-grain texture covering the entire 9:16 frame across all scenes. Unifies separate illustrations with a cohesive vintage, lo-fi tactile roughness.
+
+Visual Characteristics
+----------------------
+- Texture: Fine-to-medium monochrome/neutral speckled noise (interleaved light and dark micro-dots); may carry a very faint warm cast in dark shadows or slightly softer 2x2 filmic clumps on flat mid-tone skies.
+- Density: Dense and evenly distributed across the full canvas.
+- Intensity: Ranges from subtle/light (keeping fine line art crisp) to medium-strong (giving a pronounced analog grit), without washing out illustration details.
+
+Placement & Coverage
+--------------------
+- Full-frame overlay covering 100% of the visual canvas throughout every scene.
+- Most clearly visible on flat, low-detail color fields and neutral/dark areas such as night skies, solid teal/blue/olive skies, plaster walls, snow, windows, and dark clothing.
+
+Motion & Temporal Behavior
+--------------------------
+- Present continuously from start to finish.
+- Can run either as subtle dynamic cadence grain (refreshing gently at a low frame rate so clumps shift organically) or as a semi-static paper/film texture.

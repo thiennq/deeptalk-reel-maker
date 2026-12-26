@@ -1,0 +1,33 @@
+# Rendered videos and large media assets
+*.mp4
+*.mov
+*.mkv
+*.webm
+*.wav
+*.m4a
+*.mp3
+
+# Generated build/render outputs
+dist/
+**/.hyperframes/
+
+# Secrets and environment files
+.env
+.env.*
+*.key
+secrets/
+
+# Python, Node, and OS artifacts
+__pycache__/
+*.pyc
+.pytest_cache/
+node_modules/
+.DS_Store
+
+
+# Python virtual environments
+.venv/
+
+# Reel projects stay on this machine; only the empty folder is tracked
+/projects/*
+!/projects/.gitkeep

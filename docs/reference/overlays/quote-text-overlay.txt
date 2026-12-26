@@ -1,0 +1,28 @@
+Overlay: Centered Quote Caption / Text Overlay
+Category: Typography Overlay
+
+Overview
+--------
+Bold, all-caps English quote captions rendered in a slightly slanted, organic handwritten/brush font and centered in the middle band of the vertical 9:16 frame. Serves as the primary storytelling and pacing layer.
+
+Visual Characteristics
+----------------------
+- Casing: Strictly ALL CAPS text.
+- Color: Bright crisp white.
+- Typography: Slightly italicized/oblique handwritten, marker, or textured brush-stroke font with medium-bold weight and subtly rough organic edges.
+- Background / Legibility Treatment: No solid background box or pill. Uses a subtle dark drop shadow or soft dark edge contrast so white letters remain legible over bright clouds, skies, or warm highlights.
+- Line Structure: 1 to 2 centered balanced lines per phrase, typically short punchy clauses (1 to 9 words per caption card).
+
+Placement & Coverage
+--------------------
+- Horizontally centered across the 9:16 frame with generous left/right safe-zone margins.
+- Vertically anchored near the center band — roughly 42% to 55% from the top of the frame (within the middle-third safe zone, clear of top/bottom social UI chrome).
+- Position remains steady across scenes.
+
+Motion & Temporal Behavior
+--------------------------
+- Displayed continuously from start to finish, switching phrases in sync with narration/pacing.
+- Static within each phrase window (no kinetic word-by-word highlight, typewriter effect, or color shift).
+- Phrase changes use crisp hard cuts (or optional subtle soft fades).
+- Multiple caption phrases can swap over the same static background illustration.
+- Ending Interaction: During a background fade-to-black ending, the final caption can remain brighter/more legible than the darkening artwork or fade out more slowly.
