@@ -20,6 +20,15 @@
 - **Gate 2 (`http://127.0.0.1:4173/projects/<slug>/gate2` + `gate2.json`):** Luôn phục vụ giao diện preview text trên từng ảnh `9:16` + ô feedback + nghe thử câu 1 chọn giọng đọc trước khi tạo full voiceover và render.
 - **Ngân sách dung lượng:** Video dọc `1080×1920@30fps` (20–30s) phải qua gate `< 15 MB` (`yuv420p`, `aac 128k`, `+faststart`) bằng `skills/deeptalk-reel-maker/assets/overlay-kit/scripts/render_video.mjs` (`--renderer auto` ưu tiên `seek2mp4`).
 
+## Gen ảnh
+
+- Agent không có sẵn công cụ gen ảnh (ví dụ Claude Code) thì gọi **Codex** hoặc **Antigravity** để gen, với preset `dark-lofi-anime` hoặc `ligne-claire`. Chỉ dùng `paint-craft` khi user chọn vẽ bằng code hoặc cả hai công cụ trên đều không chạy được.
+- **Codex** (đã chạy được, dùng `image_gen` có sẵn, không cần API key): mỗi lần gọi gen một ảnh, prompt đưa qua stdin và yêu cầu rõ "Use the built-in image_gen tool ... copy it to ./NN.png. Do not draw it with code":
+  - `codex exec -i <ảnh cảnh 01> --skip-git-repo-check -s workspace-write -C projects/<slug>/scenes/src - < prompt.txt`
+  - Gen cảnh 01 trước (bỏ `-i`), rồi đính kèm cảnh 01 cho các cảnh sau để giữ nhân vật và style. Có thể chạy khoảng 3 luồng song song.
+  - Ảnh ra nhỏ hơn chuẩn (khoảng `941×1672`), dùng `ffmpeg` đưa về `1080×1920` thành `scenes/NN.jpg`.
+- **Antigravity** (`agy -p "<prompt>"`): chế độ `-p` tự từ chối công cụ cần xin quyền, nên user phải cho phép trước trong `permissions.allow` của settings hoặc gen trong app. Không tự thêm `--dangerously-skip-permissions` khi user chưa đồng ý.
+
 ## Trước khi bàn giao
 
 - Khi sửa `skills/deeptalk-reel-maker/` (bao gồm `assets/overlay-kit/`), bắt buộc chạy pass toàn bộ test Node.js:
