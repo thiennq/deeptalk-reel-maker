@@ -23,12 +23,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: macos-14
+          - os: macos-latest
             target: aarch64-apple-darwin
             asset: inkbone-0.1.0-darwin-arm64
             bin: inkbone
             native_test: true
-          - os: macos-14
+          - os: macos-latest
             target: x86_64-apple-darwin
             asset: inkbone-0.1.0-darwin-x64
             bin: inkbone
