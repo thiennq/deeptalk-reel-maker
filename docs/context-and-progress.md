@@ -11,7 +11,7 @@
 - **Artstyle (3 preset trong `deeptalk-art-gen`):**
   1. **`ligne-claire`** — *Indie Comic / Ligne-Claire*: nét mực đen mảnh đều, mây cách điệu, áo măng-tô be, ánh sáng vàng/cam ấm cổ điển.
   2. **`dark-lofi-anime`** — *90s Dark Lo-Fi Anime*: tối sâu navy-black, sương mù/mưa đêm, cảm giác OVA thập niên 90.
-  3. **`paint-craft`** — vẽ hoàn toàn bằng code, 15 phong cách; dùng khi không có công cụ gen ảnh hoặc khi user chọn vẽ bằng code.
+  3. **`paint-craft`** — vẽ hoàn toàn bằng code, 15 phong cách; dùng khi user chọn vẽ bằng code, hoặc khi cả công cụ gen ảnh có sẵn, Codex lẫn Antigravity đều không chạy được.
 - **Đặc tả lớp phủ độc lập ([`docs/reference/overlays/`](reference/overlays/)):**
   - 9 file mô tả kỹ thuật độc lập bằng tiếng Anh (`*.txt`): `floating-bokeh-fireflies.txt`, `film-grain.txt`, `film-dust-scratches.txt`, `quote-text-overlay.txt`, `watermark.txt` (placeholder `@YourChannel`), `vignette.txt`, `fade-to-black.txt`, `hard-cut-transitions.txt`, `smiley-sticker.txt`.
 - **Âm thanh & Nhạc nền:**
