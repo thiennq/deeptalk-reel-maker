@@ -139,8 +139,8 @@ jobs:
             'Includes `darwin-arm64`, `darwin-x64`, `linux-x64` (musl), `linux-arm64` (musl), `win32-x64`, and `SHA256SUMS.txt`.' \
             'Upstream: https://github.com/Sunnyflames/inkbone (MIT License).' \
             > release-notes.md
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" dist/* --clobber
+          if gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/* -R "$GITHUB_REPOSITORY" --clobber
           else
-            gh release create "$TAG" dist/* --title "inkbone v0.1.0" --notes-file release-notes.md
+            gh release create "$TAG" dist/* -R "$GITHUB_REPOSITORY" --title "inkbone v0.1.0" --notes-file release-notes.md
           fi

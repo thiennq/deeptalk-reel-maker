@@ -1,0 +1,26 @@
+{
+  "tag": "inkbone-v0.1.0",
+  "baseUrl": "https://github.com/thiennq/deeptalk-reel-maker/releases/download/inkbone-v0.1.0",
+  "assets": {
+    "darwin-arm64": {
+      "file": "inkbone-0.1.0-darwin-arm64",
+      "sha256": "de78e0dd07dbd54844b06fa8dcad4049b31492a1a472ac3f934e0d485c974b6d"
+    },
+    "darwin-x64": {
+      "file": "inkbone-0.1.0-darwin-x64",
+      "sha256": "1de0e5ecb7d38d762c44430e30a02d8327b862ecdde70ec4e732b1e572b4d71e"
+    },
+    "linux-arm64": {
+      "file": "inkbone-0.1.0-linux-arm64",
+      "sha256": "88e81ea57286231bac74248312825811976731de052d6b2a68c4398526b94b48"
+    },
+    "linux-x64": {
+      "file": "inkbone-0.1.0-linux-x64",
+      "sha256": "d1cdd0958ac71580ecd06278160834d737e4892f791fe48c6c962619225a395f"
+    },
+    "win32-x64": {
+      "file": "inkbone-0.1.0-win32-x64.exe",
+      "sha256": "d7cb8d4ae5d94cd93ff67f43acaa9fd4ba98abb24ae49854818d405de52d8945"
+    }
+  }
+}
