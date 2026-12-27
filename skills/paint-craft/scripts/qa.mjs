@@ -15,6 +15,11 @@ export const QA_PROFILES = Object.freeze({
   "high-key": Object.freeze({ minStdDev: 10.0, minP99: 165, minMeanL: 125 }),
 });
 
+export const DETERMINISM_DEFAULTS = Object.freeze({
+  exact: Object.freeze({ maxDiffPct: 0, maxChannelDelta: 0 }),
+  webgl: Object.freeze({ maxDiffPct: 0.5, maxChannelDelta: 8 }),
+});
+
 export const SAFE_ZONE_THRESHOLDS = Object.freeze({
   yStartFrac: 680 / 1920,
   yEndFrac: 1220 / 1920,
@@ -179,6 +184,86 @@ export function analyzeImageQa(
     sizeBytes: fs.statSync(imagePath).size,
     ...metrics,
   };
+}
+
+/**
+ * Compare two full-resolution RGB24 buffers for determinism within pixel and channel tolerances.
+ */
+export function compareImageBuffersRgb(
+  rgbA,
+  rgbB,
+  width,
+  height,
+  { maxDiffPct = 0, maxChannelDelta = 0 } = {}
+) {
+  const totalPixels = width * height;
+  const expectedLen = totalPixels * 3;
+  if (totalPixels === 0 || rgbA.length < expectedLen || rgbB.length < expectedLen) {
+    throw new Error(`Invalid RGB buffer lengths (${rgbA.length}, ${rgbB.length}) for ${width}x${height}`);
+  }
+  let diffPixels = 0;
+  let observedMaxDelta = 0;
+  for (let i = 0; i < expectedLen; i += 3) {
+    const dr = Math.abs(rgbA[i] - rgbB[i]);
+    const dg = Math.abs(rgbA[i + 1] - rgbB[i + 1]);
+    const db = Math.abs(rgbA[i + 2] - rgbB[i + 2]);
+    const m = Math.max(dr, dg, db);
+    if (m > 0) diffPixels++;
+    if (m > observedMaxDelta) observedMaxDelta = m;
+  }
+  const diffPct = Math.round((diffPixels / totalPixels) * 10000) / 100;
+  return {
+    ok: diffPct <= maxDiffPct && observedMaxDelta <= maxChannelDelta,
+    byteIdentical: diffPixels === 0,
+    totalPixels,
+    diffPixels,
+    diffPct,
+    maxChannelDelta: observedMaxDelta,
+    thresholds: { maxDiffPct, maxChannelDelta },
+  };
+}
+
+function probeImageSize(imagePath) {
+  const probe = spawnSync(
+    "ffprobe",
+    ["-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "json", imagePath],
+    { encoding: "utf8" }
+  );
+  if (probe.status !== 0) {
+    throw new Error(`ffprobe failed on ${imagePath}: ${probe.stderr}`);
+  }
+  const stream = (JSON.parse(probe.stdout).streams || [])[0] || {};
+  return { width: Number(stream.width || 0), height: Number(stream.height || 0) };
+}
+
+/**
+ * Compare two rendered image files for determinism (fast-path raw byte match, else full RGB24 diff).
+ */
+export function compareImagesDeterminism(
+  pathA,
+  pathB,
+  { maxDiffPct = 0, maxChannelDelta = 0 } = {}
+) {
+  const thresholds = { maxDiffPct, maxChannelDelta };
+  if (Buffer.compare(fs.readFileSync(pathA), fs.readFileSync(pathB)) === 0) {
+    return { ok: true, byteIdentical: true, diffPixels: 0, diffPct: 0, maxChannelDelta: 0, thresholds };
+  }
+  const sizeA = probeImageSize(pathA);
+  const sizeB = probeImageSize(pathB);
+  if (!sizeA.width || !sizeA.height || sizeA.width !== sizeB.width || sizeA.height !== sizeB.height) {
+    return { ok: false, byteIdentical: false, reason: "dimension mismatch", thresholds };
+  }
+  const maxBuffer = sizeA.width * sizeA.height * 4;
+  const decode = (p) => {
+    const res = spawnSync(
+      "ffmpeg",
+      ["-v", "error", "-i", p, "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+      { maxBuffer }
+    );
+    if (res.status !== 0) throw new Error(`ffmpeg RGB decode failed on ${p}`);
+    return res.stdout;
+  };
+  return compareImageBuffersRgb(decode(pathA), decode(pathB), sizeA.width, sizeA.height, thresholds);
 }
 
 // Thumbnails share one area in every format: 320 px wide at 9:16, 569 px at 16:9.

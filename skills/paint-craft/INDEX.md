@@ -6,6 +6,7 @@ Always load `CORE_RULES.md`. Pick **1 Aesthetic** + **0–1 Treatment** + **0–
 | ID | Lighting | Ground | QA | Mood / Aliases | Best for |
 | --- | --- | --- | --- | --- | --- |
 | amber-pre-dawn-horizon | pre-dawn | dark | balanced | hopeful, quiet, hung dong, binh minh | winding-paths, backlit-forests, coastal-sunrises |
+| blue-hour-dusk | dusk | dark | balanced | calm, wistful, chang vang, chieu muon | porches, lakesides, quiet-streets |
 | classical-oil-chiaroscuro | indoor-warm | dark | nocturnal | solemn, intimate, son dau, co dien | fruit-and-vessels, books-and-skulls, bread-and-wine |
 | crisp-winter-daylight | daylight | light | high-key | clear, calm, mua dong, tuyet trang | snowy-fields, cabins, bare-trees |
 | golden-hour-sunset | golden-hour | mid | balanced | warm, romantic, hoang hon, nang chieu | seasides, wheat-fields, rooftops |
@@ -50,4 +51,5 @@ Always load `CORE_RULES.md`. Pick **1 Aesthetic** + **0–1 Treatment** + **0–
 ## Engines & Key-Polarized Exemplars
 | Engine | Docs | Exemplars (by `ground_tone`) |
 | --- | --- | --- |
+| `inkbone` | `engines/inkbone/ENGINE.md`, `guardrails.md`, `COOKBOOK.md` | dark: `engines/inkbone/exemplars/dark-key-nocturnal-street.ink` · light: `engines/inkbone/exemplars/light-key-morning-harbor.ink` |
 | `p5-nocturne` | `engines/p5-nocturne/ENGINE.md`, `guardrails.md`, `COOKBOOK.md` | dark: `engines/p5-nocturne/exemplars/dark-key-interleaved.html` · light: `engines/p5-nocturne/exemplars/light-key-negative-space.html` |

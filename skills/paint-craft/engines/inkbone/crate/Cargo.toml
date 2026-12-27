@@ -1,0 +1,28 @@
+[package]
+name = "inkbone"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+description = "Headless 2D drawing, rigging and animation from one text file, built for AI agents"
+license = "MIT"
+repository = "https://github.com/Sunnyflames/inkbone"
+keywords = ["2d", "animation", "rigging", "sprites", "mcp"]
+categories = ["command-line-utilities", "graphics", "game-development"]
+
+[dependencies]
+base64 = "0.22"
+gif = "0.14"
+kurbo = "0.13"
+png = "0.18"
+serde_json = "1"
+tiny-skia = "0.12"
+
+# Fast rendering even in debug builds.
+[profile.dev]
+opt-level = 2
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+panic = "unwind"

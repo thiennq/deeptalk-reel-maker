@@ -7,12 +7,19 @@
  */
 
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
-import { QA_PROFILES, analyzeImageQa, buildContactSheet } from "./qa.mjs";
+import {
+  QA_PROFILES,
+  DETERMINISM_DEFAULTS,
+  analyzeImageQa,
+  buildContactSheet,
+  compareImagesDeterminism,
+} from "./qa.mjs";
 import { parseFlatFrontmatter } from "./frontmatter.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -52,6 +59,7 @@ export function formatQaStatusFlag(report, { mode = "art", strictSafeZone = fals
   if (report.brightnessOk === false) return "FAIL(TOO-DARK)";
   if (!report.contrastOk) return allowLowContrast ? "OK(LOW-CONTRAST)" : "FAIL(LOW-CONTRAST)";
   if ((strictSafeZone || mode === "reel") && !report.safeZone.ok) return "FAIL(SAFE-ZONE)";
+  if (report.determinism && !report.determinism.ok) return "FAIL(NONDETERMINISTIC)";
   return "OK";
 }
 
@@ -78,6 +86,7 @@ export async function runRenderCli(argv = process.argv.slice(2), skillRoot = SKI
     args: argv,
     options: {
       engine: { type: "string", default: "p5-nocturne" },
+      input: { type: "string" },
       html: { type: "string" },
       out: { type: "string" },
       dir: { type: "string" },
@@ -92,19 +101,26 @@ export async function runRenderCli(argv = process.argv.slice(2), skillRoot = SKI
       "qa-profile": { type: "string", default: "nocturnal" },
       "allow-low-contrast": { type: "boolean", default: false },
       "strict-safe-zone": { type: "boolean", default: false },
+      "verify-determinism": { type: "boolean", default: false },
       json: { type: "boolean", default: false },
       help: { type: "boolean", short: "h" },
     },
     strict: true,
   });
 
-  if (values.help || (!values.html && !values.dir)) {
+  const singleInput = values.input || values.html;
+
+  if (values.help || (!singleInput && !values.dir)) {
     console.error(
       "Usage:\n" +
-      "  Single: node render.mjs [--engine p5-nocturne] --html <scene.html> --out <scene.jpg> [--format 9:16|16:9|1:1] [--mode art|reel] [--qa-profile nocturnal|balanced|high-key] [--strict-safe-zone] [--json]\n" +
-      "  Batch:  node render.mjs [--engine p5-nocturne] --dir <scenes_dir> [--out-dir <out>] [--only 01,03] [--format 9:16|16:9|1:1] [--mode art|reel] [--qa-profile nocturnal|balanced|high-key] [--contact-sheet <sheet.jpg>]"
+      "  Single: node render.mjs [--engine p5-nocturne] --input <scene> --out <image> [--format 9:16|16:9|1:1] [--mode art|reel] [--qa-profile nocturnal|balanced|high-key] [--strict-safe-zone] [--verify-determinism] [--json]\n" +
+      "  Batch:  node render.mjs [--engine p5-nocturne] --dir <scenes_dir> [--out-dir <out>] [--only 01,03] [--format 9:16|16:9|1:1] [--mode art|reel] [--qa-profile nocturnal|balanced|high-key] [--verify-determinism] [--contact-sheet <sheet.jpg>]"
     );
     return values.help ? 0 : 1;
+  }
+
+  if (values.input && values.html) {
+    throw new Error("Use either --input or --html, not both");
   }
 
   if (values.mode !== "art" && values.mode !== "reel") {
@@ -136,9 +152,18 @@ export async function runRenderCli(argv = process.argv.slice(2), skillRoot = SKI
   const cmd = entrypoint[0] === "node" ? process.execPath : resolveEnginePath(entrypoint[0]);
   const baseArgs = entrypoint.slice(1).map(resolveEnginePath);
 
-  const inputPath = path.resolve(values.html || values.dir);
-  const outPath = values.html
-    ? path.resolve(values.out || inputPath.replace(/\.html?$/i, ".jpg"))
+  const inputPath = path.resolve(singleInput || values.dir);
+  let defaultOut;
+  if (singleInput) {
+    if (/\.html?$/i.test(inputPath)) {
+      defaultOut = inputPath.replace(/\.html?$/i, ".jpg");
+    } else {
+      const ext = path.extname(inputPath);
+      defaultOut = ext ? `${inputPath.slice(0, -ext.length)}.png` : `${inputPath}.png`;
+    }
+  }
+  const outPath = singleInput
+    ? path.resolve(values.out || defaultOut)
     : path.resolve(values["out-dir"] || inputPath);
 
   const engineArgs = [
@@ -155,15 +180,49 @@ export async function runRenderCli(argv = process.argv.slice(2), skillRoot = SKI
   const manifest = JSON.parse(stdout.trim());
   const outputs = manifest.outputs || [];
 
+  const detBySource = new Map();
+  let detDir = null;
+  try {
+    if (values["verify-determinism"]) {
+      const detThresholds = values.engine === "p5-nocturne" ? DETERMINISM_DEFAULTS.webgl : DETERMINISM_DEFAULTS.exact;
+      detDir = fs.mkdtempSync(path.join(os.tmpdir(), "paint-craft-det-"));
+      const detOut = singleInput ? path.join(detDir, path.basename(outPath)) : detDir;
+      const detArgs = [
+        ...baseArgs,
+        "--input", inputPath,
+        "--out", detOut,
+        "--width", String(width),
+        "--height", String(height),
+        "--wait-ms", String(values["wait-ms"]),
+      ];
+      if (values.only) detArgs.push("--only", values.only);
+      const { stdout: detStdout } = await runCommand(cmd, detArgs, skillRoot);
+      const detManifest = JSON.parse(detStdout.trim());
+      const secondBySource = new Map((detManifest.outputs || []).map((o) => [o.source, o]));
+      for (const item of outputs) {
+        const second = secondBySource.get(item.source);
+        if (!second) {
+          detBySource.set(item.source, { ok: false, byteIdentical: false, reason: "missing second render", thresholds: detThresholds });
+        } else {
+          detBySource.set(item.source, compareImagesDeterminism(item.image, second.image, detThresholds));
+        }
+      }
+    }
+  } finally {
+    if (detDir) fs.rmSync(detDir, { recursive: true, force: true });
+  }
+
   const reports = [];
   let failed = false;
   for (const item of outputs) {
     const qa = analyzeImageQa(item.image, width, height, { qaProfile });
-    reports.push({ ...qa, renderMs: item.renderMs });
+    const determinism = detBySource.get(item.source);
+    reports.push(determinism ? { ...qa, renderMs: item.renderMs, determinism } : { ...qa, renderMs: item.renderMs });
     if (!qa.dimensionsOk || qa.isBlank) failed = true;
     if (!qa.brightnessOk) failed = true;
     if (!values["allow-low-contrast"] && !qa.contrastOk) failed = true;
     if ((values["strict-safe-zone"] || values.mode === "reel") && !qa.safeZone.ok) failed = true;
+    if (determinism && !determinism.ok) failed = true;
   }
 
   let contactSheet = null;
@@ -184,8 +243,11 @@ export async function runRenderCli(argv = process.argv.slice(2), skillRoot = SKI
         strictSafeZone: values["strict-safe-zone"],
         allowLowContrast: values["allow-low-contrast"],
       });
+      const detTag = r.determinism
+        ? ` | det=${r.determinism.byteIdentical ? "EXACT" : r.determinism.ok ? `OK(${r.determinism.diffPct}% max=${r.determinism.maxChannelDelta})` : `FAIL(${r.determinism.diffPct ?? "?"}% max=${r.determinism.maxChannelDelta ?? "?"})`}`
+        : "";
       console.log(
-        `[${flag}] ${path.basename(r.file)} | ${r.width}x${r.height} | ${(r.sizeBytes / 1024).toFixed(0)} KB | std=${r.stdDev} p99=${r.p99} (span=${r.contrastSpan}) | midL=${r.safeZone.meanL} bright=${r.safeZone.brightPct}%`
+        `[${flag}] ${path.basename(r.file)} | ${r.width}x${r.height} | ${(r.sizeBytes / 1024).toFixed(0)} KB | std=${r.stdDev} p99=${r.p99} (span=${r.contrastSpan}) | midL=${r.safeZone.meanL} bright=${r.safeZone.brightPct}%${detTag}`
       );
     }
     if (contactSheet) console.log(`CONTACT SHEET: ${contactSheet}`);
