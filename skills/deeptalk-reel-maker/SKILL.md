@@ -5,7 +5,7 @@ description: >-
   preflight detection (`check_env.py`) and TWO dedicated static HTML approval
   pages per video: Gate 1 (`gate1_script.html` script/prompt review) and Gate 2
   (`gate2_slides.html` slide-by-slide image + live caption preview + feedback +
-  line-1 voiceover audition picker). Coordinates `deeptalk-art-gen`, `vnsay`/`vieneu`,
+  line-1 voiceover audition picker). Coordinates `deeptalk-art-gen`, `vnsay`,
   and `overlay-kit` (HyperFrames deterministic render under 15 MB). Use when the
   user asks to create a new reel/short from an idea, check dependencies, review
   scripts/slides/voices, or render a finished reel video.
@@ -27,7 +27,9 @@ Orchestrates vertical `9:16` storytelling reels (dark philosophy, stoicism, quie
 ## Dependencies
 
 - **Required:** `node`, `npx`, `ffmpeg`, `ffprobe`, `hyperframes` (`npx hyperframes`), `deeptalk-art-gen` (`~/.agents/skills/deeptalk-art-gen/SKILL.md`), bundled `assets/overlay-kit/`. *(No Python required.)*
-- **Optional (fast renderer & voiceover):** `seek2mp4` (`npm i -g seek2mp4 && seek2mp4 setup` — preferred fast HTML-to-MP4 renderer via `--renderer auto|seek2mp4|hyperframes`), `vnsay` (6 male voices) and/or `vieneu` (`VieNeu-TTS-Rust`, 18 male voices, 48 kHz).
+- **Optional (fast renderer & voiceover):** `seek2mp4` (`npm i -g seek2mp4 && seek2mp4 setup` — preferred fast HTML-to-MP4 renderer via `--renderer auto|seek2mp4|hyperframes`), `vnsay` (always use it for voiceover, no other TTS engine).
+- **Install `vnsay`:** macOS: download `vnsay-<version>-macos-universal2.tar.gz` (or the `.pkg`), extract, then `sudo cp -R bin lib share /usr/local/`; Linux `curl -fsSL https://github.com/thiennq/vnsay-releases/releases/latest/download/install.sh | sh`; Windows installer and other packages at https://github.com/thiennq/vnsay-releases/releases. Then run `vnsay model install assistant` once (about 204 MB).
+- **`vnsay` male voices:** `giahuy`, `huuduc`, `manhdung`, `quangminh`, `tiendat`, plus any extra voice listed by `vnsay voices --model assistant`. Synthesize with `vnsay speak --no-server --model assistant -v <voice> -o <file>.wav "<text>"`.
 
 ## Workflow
 
@@ -42,7 +44,7 @@ node ~/.agents/skills/deeptalk-reel-maker/scripts/check_env.mjs --json
 ```
 
 - If any **required** tool is missing, stop and report the exact missing tool(s) and `installHint` commands before proceeding.
-- If neither `vnsay` nor `vieneu` is installed, warn the user and proceed with music-only unless they want to install one.
+- If `vnsay` is not installed, warn the user and proceed with music-only unless they want to install it.
 
 ### Phase 1 — Script Draft (`gate1.json`) → **GATE 1 (Mandatory Stop)**
 
@@ -73,7 +75,7 @@ Only after Gate 1 is approved:
 
 1. Apply any edits from Gate 1 feedback.
 2. **Generate `9:16` images** using the `deeptalk-art-gen` workflow into `projects/<slug>/scenes/01.jpg .. NN.jpg`.
-3. **Generate line-1 voiceover auditions** (only the **first line** of the approved script) into `projects/<slug>/voice_samples/<voice>.wav` for available/requested male voices (`vnsay` and/or `vieneu`).
+3. **Generate line-1 voiceover auditions** (only the **first line** of the approved script) into `projects/<slug>/voice_samples/<voice>.wav` for available/requested male voices with `vnsay`.
 4. Save `projects/<slug>/gate2.json` and provide the Gate 2 URL:
    - `http://127.0.0.1:4173/projects/<slug>/gate2`
 5. **STOP for Gate 2 feedback** (`projects/<slug>/gate2_feedback.json` or pasted **Copy Feedback** text).

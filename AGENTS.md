@@ -15,7 +15,7 @@
 
 ## Quy tắc Gate & Sản xuất
 
-- **Phase 0:** Chạy `node skills/deeptalk-reel-maker/scripts/check_env.mjs` để kiểm tra công cụ (`node`, `npx`, `ffmpeg`, `ffprobe`, `hyperframes`, `seek2mp4`, `vnsay`/`vieneu`). Không yêu cầu Python.
+- **Phase 0:** Chạy `node skills/deeptalk-reel-maker/scripts/check_env.mjs` để kiểm tra công cụ (`node`, `npx`, `ffmpeg`, `ffprobe`, `hyperframes`, `seek2mp4`, `vnsay`). Không yêu cầu Python. Giọng đọc luôn dùng `vnsay`.
 - **Gate 1 (`http://127.0.0.1:4173/projects/<slug>/gate1` + `gate1.json`):** Luôn dừng chờ duyệt kịch bản (5–8 câu, ALL CAPS, 2–9 từ/cảnh, `scene_prompt` 9:16 chừa khoảng tối 1/3 giữa) trước khi gen ảnh, trừ khi user yêu cầu chạy thẳng.
 - **Gate 2 (`http://127.0.0.1:4173/projects/<slug>/gate2` + `gate2.json`):** Luôn phục vụ giao diện preview text trên từng ảnh `9:16` + ô feedback + nghe thử câu 1 chọn giọng đọc trước khi tạo full voiceover và render.
 - **Ngân sách dung lượng:** Video dọc `1080×1920@30fps` (20–30s) phải qua gate `< 15 MB` (`yuv420p`, `aac 128k`, `+faststart`) bằng `skills/deeptalk-reel-maker/assets/overlay-kit/scripts/render_video.mjs` (`--renderer auto` ưu tiên `seek2mp4`).

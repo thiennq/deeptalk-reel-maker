@@ -5,7 +5,7 @@ Bộ công cụ và 3 skill khép kín để sản xuất video dọc `9:16` pho
 ## Cấu trúc thư mục
 
 - `skills/deeptalk-reel-maker/` — Skill điều phối chính tự chứa 100% (symlink toàn cục tại `~/.agents/skills/deeptalk-reel-maker` và `~/.gemini/config/skills/deeptalk-reel-maker`):
-  - `scripts/check_env.mjs`: kiểm tra dependency bằng Node.js (`node`, `npx`, `ffmpeg`, `ffprobe`, `hyperframes`, `seek2mp4`, `vnsay`, `vieneu`, `deeptalk-art-gen`, `overlay-kit`).
+  - `scripts/check_env.mjs`: kiểm tra dependency bằng Node.js (`node`, `npx`, `ffmpeg`, `ffprobe`, `hyperframes`, `seek2mp4`, `vnsay`, `deeptalk-art-gen`, `overlay-kit`).
   - `scripts/review_server.mjs` + `templates/gate1_script.tpl.html` + `templates/gate2_slides.tpl.html`: HTTP server nhẹ phục vụ `http://localhost:4173/projects/:slug/gate1` & `/gate2` (tự tải `gate1.json` / `gate2.json` và hỗ trợ lưu feedback trực tiếp).
   - `assets/overlay-kit/`: engine HTML/Canvas tất định (seek-safe) cho HyperFrames & `seek2mp4`, 8 lớp hiệu ứng, 4 preset (`classic`, `moody-vignette`, `soft-ending`, `full-cinema`), builders & render QA (`< 15 MB` + `4×2` contact sheet). Xem [overlay-kit/README.md](skills/deeptalk-reel-maker/assets/overlay-kit/README.md).
 - `skills/deeptalk-art-gen/` — Skill gen bộ ảnh `9:16` nhất quán **2-trong-1**: `image-generator`, hoặc vẽ bằng code với `paint-craft` khi không có công cụ gen ảnh hay khi user chọn vẽ bằng code. Có 3 preset: `ligne-claire`, `dark-lofi-anime`, `paint-craft` (mở rộng qua `references/styles/_template.md`).
@@ -14,6 +14,42 @@ Bộ công cụ và 3 skill khép kín để sản xuất video dọc `9:16` pho
   - `docs/reference/overlays/` — 9 file đặc tả độc lập bằng tiếng Anh (`*.txt`) cho từng lớp hiệu ứng overlay (`floating-bokeh-fireflies`, `film-grain`, `film-dust-scratches`, `quote-text-overlay`, `watermark`, `vignette`, `fade-to-black`, `hard-cut-transitions`, `smiley-sticker`).
   - `docs/context-and-progress.md` — Ghi chú bối cảnh và tiến độ dự án.
 - `projects/` — Nơi đặt từng dự án reel (`projects/<slug>/`). Nội dung bên trong chỉ nằm trên máy, git bỏ qua.
+
+## Cài vnsay (giọng đọc)
+
+Voiceover luôn dùng `vnsay`, công cụ đọc tiếng Việt chạy trên máy, không cần Python. Tải tại [vnsay-releases](https://github.com/thiennq/vnsay-releases/releases).
+
+**macOS** (13 trở lên, Apple Silicon và Intel):
+
+```bash
+V=0.3.2
+curl -fsSLO "https://github.com/thiennq/vnsay-releases/releases/download/v$V/vnsay-$V-macos-universal2.tar.gz"
+tar -xzf "vnsay-$V-macos-universal2.tar.gz"
+cd "vnsay-$V-macos-universal2"
+sudo mkdir -p /usr/local && sudo cp -R bin lib share /usr/local/
+```
+
+Đổi `V` khi có bản mới hơn, hoặc tải file `.pkg` ở trang phát hành. Chương trình chưa ký số; nếu macOS chặn bản tải bằng trình duyệt, chạy `xattr -dr com.apple.quarantine <thư-mục-vừa-giải-nén>` trước khi chép.
+
+**Linux** (x86_64, aarch64), cài vào `~/.local`, không cần sudo:
+
+```bash
+curl -fsSL https://github.com/thiennq/vnsay-releases/releases/latest/download/install.sh | sh
+```
+
+Có sẵn gói `.deb` ở trang phát hành.
+
+**Windows:** tải và chạy file `windows-amd64-setup.exe` ở trang phát hành.
+
+Sau khi cài, tải model `assistant` (khoảng 204 MB, chỉ một lần) rồi đọc thử:
+
+```bash
+vnsay model install assistant
+vnsay voices --model assistant
+vnsay speak --no-server --model assistant -v giahuy -o thu-giong.wav "Xin chào"
+```
+
+Bản cài mới có 5 giọng nam: `giahuy`, `huuduc`, `manhdung`, `quangminh`, `tiendat`.
 
 ## Chạy nhanh
 

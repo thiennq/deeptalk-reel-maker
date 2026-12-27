@@ -36,15 +36,14 @@
    - Gen bộ ảnh dọc `9:16` nhất quán **2-trong-1**: `image-generator` hoặc vẽ bằng code với `paint-craft`.
    - Preset mở rộng được: `ligne-claire`, `dark-lofi-anime`, `paint-craft`, và `references/styles/_template.md`.
 2. **[`skills/deeptalk-reel-maker/`](../skills/deeptalk-reel-maker/SKILL.md)** (`deeptalk-reel-maker`) — **100% Node.js (không cần Python)**
-   - **Phase 0:** `scripts/check_env.mjs` kiểm tra `node`, `npx`, `ffmpeg`, `ffprobe`, `hyperframes`, `seek2mp4`, `vnsay`, `vieneu`, `deeptalk-art-gen`, `overlay-kit`.
+   - **Phase 0:** `scripts/check_env.mjs` kiểm tra `node`, `npx`, `ffmpeg`, `ffprobe`, `hyperframes`, `seek2mp4`, `vnsay`, `deeptalk-art-gen`, `overlay-kit`.
    - **Review Server (Gate 1 & Gate 2):** `scripts/review_server.mjs` + `templates/gate1_script.tpl.html` + `templates/gate2_slides.tpl.html` phục vụ `http://127.0.0.1:4173/projects/:slug/gate1` và `/gate2`, đọc `gate1.json` / `gate2.json` và lưu feedback trực tiếp.
    - **Phase 3:** Áp feedback → gen full VO → build & render qua `assets/overlay-kit/` (`< 15 MB` + contact-sheet `4×2`).
 3. **[`skills/paint-craft/`](../skills/paint-craft/README.md)** (`paint-craft`)
    - Vẽ tranh dọc `9:16` hoàn toàn bằng code, offline, 15 phong cách, có kiểm tra chất lượng tự động.
 
 ### TTS Local đã cài
-- **`vnsay 0.3.2`**: 6 giọng nam (`giahuy`, `huuduc`, `manhdung`, `quangminh`, `quangthien`, `tiendat`). Lưu ý daemon `vnsay serve` mặc định chạy `tiendat-mini`; dùng `--no-server --model assistant` để gọi đủ cả 6 giọng.
-- **`VieNeu-TTS-Rust v0.2.7`** (`~/.local/share/vieneu/`, wrapper `~/.local/bin/vieneu` cố định `VIENEU_HOME`): model **`q8`** (`179.2 MB` GGUF, `48 kHz`), `sea_g2p.bin` (`59.9 MB`), **33 giọng preset (18 giọng nam)**, hỗ trợ `--gpu` (Apple Metal).
+- **`vnsay 0.3.2`**: 6 giọng nam (`giahuy`, `huuduc`, `manhdung`, `quangminh`, `quangthien`, `tiendat`). Lưu ý daemon `vnsay serve` mặc định chạy `tiendat-mini`; dùng `--no-server --model assistant` để gọi đủ cả 6 giọng. `quangthien` là giọng thêm riêng trên máy này (`~/.zerotts/voices`), bản cài mới không có. Cách cài: xem [README](../README.md#cài-vnsay-giọng-đọc).
 
 ### `skills/deeptalk-reel-maker/assets/overlay-kit/` (deterministic & seek-safe)
 - Kiến trúc tách rõ: `src/prng.js` (`Mulberry32`, `Math.imul` hash, `triNoise`), `src/fx-engine.js`, `src/overlay.css`, `src/timeline-driver.js`, `presets.json` (4 preset: `classic`, `moody-vignette`, `soft-ending`, `full-cinema`), `schema.json`, `scripts/build_composition.mjs`, `scripts/render_video.mjs` (`--renderer auto` ưu tiên `seek2mp4`, fallback `hyperframes`).
@@ -62,4 +61,3 @@
 ## 4. Việc còn lại
 
 - Gắn nhạc nền, voiceover và render bản cuối cho hai kịch bản mẫu còn dở (`script2`, `script3`).
-- Nghe so sánh `vieneu` (48 kHz, 18 giọng nam) với `vnsay` trên cùng một câu thoại.

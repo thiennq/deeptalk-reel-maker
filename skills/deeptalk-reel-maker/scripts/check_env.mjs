@@ -69,14 +69,7 @@ export function runChecks(overlayKitDir, { checkHyperframesCli = true } = {}) {
     checkBinary("npx", "npx", true, "Installed together with Node.js", ["-v"]),
     checkBinary("ffmpeg", "ffmpeg", true, "Install FFmpeg (`brew install ffmpeg`)", ["-version"]),
     checkBinary("ffprobe", "ffprobe", true, "Installed together with FFmpeg (`brew install ffmpeg`)", ["-version"]),
-    checkBinary("vnsay", "vnsay", false, "Install vnsay CLI (or use `vieneu` for voiceover)", ["--version"]),
-    checkBinary(
-      "vieneu",
-      "vieneu",
-      false,
-      "Install VieNeu-TTS-Rust from https://github.com/vuisme/VieNeu-TTS-Rust/releases",
-      ["--version"]
-    ),
+    checkBinary("vnsay", "vnsay", false, "Install vnsay from https://github.com/thiennq/vnsay-releases/releases, then run `vnsay model install assistant`", ["--version"]),
     checkBinary(
       "seek2mp4",
       "seek2mp4",
@@ -93,7 +86,7 @@ export function runChecks(overlayKitDir, { checkHyperframesCli = true } = {}) {
     ),
   ];
 
-  const hasVoiceEngine = checks.some((c) => (c.name === "vnsay" || c.name === "vieneu") && c.ok);
+  const hasVoiceEngine = checks.some((c) => c.name === "vnsay" && c.ok);
 
   if (checkHyperframesCli) {
     const hfPath = whichBinary("hyperframes");
@@ -160,7 +153,7 @@ function main() {
     }
     console.log("-".repeat(52));
     if (!report.hasVoiceEngine) {
-      console.log("WARN: No local TTS CLI found (`vnsay` or `vieneu`). Voiceover audition will be skipped unless installed.");
+      console.log("WARN: `vnsay` not found. Voiceover audition will be skipped unless installed.");
     }
     if (report.ok) {
       console.log("READY: All required dependencies are installed.");
