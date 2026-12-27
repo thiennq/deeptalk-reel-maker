@@ -82,7 +82,7 @@ node "$KIT/scripts/render_video.mjs" \
 
 ## Trạng thái hiện tại
 
-- **Unit tests (Node.js):** 35/35 tests PASS (`overlay-kit` + `deeptalk-reel-maker` review server & `check_env.mjs`, không cần Python).
+- **Unit tests (Node.js):** 37/37 tests PASS (`overlay-kit` + `deeptalk-reel-maker` review server & `check_env.mjs`, không cần Python).
 - **`overlay-kit`:** 4/4 bản build pass `npx hyperframes check` (0 error); render MP4 đạt chuẩn `< 15 MB` (`1080×1920`, `yuv420p`, `30 fps`, `+faststart`, hỗ trợ `seek2mp4` & `hyperframes`).
 - **Skills:** `deeptalk-reel-maker`, `deeptalk-art-gen` và `paint-craft` dùng qua symlink trong `~/.agents/skills/`; kiểm tra môi trường bằng `node skills/deeptalk-reel-maker/scripts/check_env.mjs`.
 
