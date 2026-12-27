@@ -6,6 +6,8 @@
 *.wav
 *.m4a
 *.mp3
+# Default background music ships with the skill
+!/skills/deeptalk-reel-maker/assets/default_bgm.m4a
 
 # Generated build/render outputs
 dist/

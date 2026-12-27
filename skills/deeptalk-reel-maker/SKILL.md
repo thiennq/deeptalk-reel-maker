@@ -19,7 +19,7 @@ Orchestrates vertical `9:16` storytelling reels (dark philosophy, stoicism, quie
 
 ## Bundled Assets & Scripts
 
-- **Background music:** none is bundled. Use the audio path the user gives; otherwise use `assets/default_bgm.m4a` in this skill if that file exists (write its absolute path), or `null` for a silent video.
+- **Background music:** use the audio path the user gives; otherwise use the bundled `assets/default_bgm.m4a` in this skill (write its absolute path), or `null` for a silent video.
 - **Bundled Overlay Kit:** [assets/overlay-kit/](./assets/overlay-kit/README.md) (`build_composition.mjs`, `render_video.mjs`, `presets.json`, `templates/composition.tpl.html`)
 - **Environment check:** [check_env.mjs](./scripts/check_env.mjs)
 - **Review Server (Gate 1 & Gate 2):** [review_server.mjs](./scripts/review_server.mjs) + [gate1_script.tpl.html](./templates/gate1_script.tpl.html) + [gate2_slides.tpl.html](./templates/gate2_slides.tpl.html)

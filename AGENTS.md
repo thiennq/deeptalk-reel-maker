@@ -10,7 +10,7 @@
   - `skills/paint-craft/`: skill vẽ bằng code, là bản đóng gói sẵn. Không sửa trực tiếp trong repo này; chỉ thay cả thư mục bằng bản đóng gói mới.
   - `docs/`: gồm `docs/reference/overlays/` (9 file đặc tả độc lập bằng tiếng Anh cho các hiệu ứng overlay), và `docs/context-and-progress.md`.
 - Giữ `skills/deeptalk-reel-maker/assets/overlay-kit/` **100% deterministic & seek-safe**: không `Math.random()`, không `Date.now()` / `performance.now()`, không `requestAnimationFrame`, không fetch mạng hay CDN bên ngoài.
-- Giữ riêng dự án này với `../youtube-niche-research`. Không commit video render (`*.mp4`), audio lớn (`*.wav`, `*.m4a`), `dist/`, `.hyperframes/`, khóa hay cookie.
+- Giữ riêng dự án này với `../youtube-niche-research`. Không commit video render (`*.mp4`), audio lớn (`*.wav`, `*.m4a`; ngoại lệ: `skills/deeptalk-reel-maker/assets/default_bgm.m4a`), `dist/`, `.hyperframes/`, khóa hay cookie.
 - Thư mục dự án reel mới đặt dưới `projects/<slug>/`. Git bỏ qua toàn bộ nội dung trong `projects/`; không ép thêm vào commit.
 
 ## Quy tắc Gate & Sản xuất
