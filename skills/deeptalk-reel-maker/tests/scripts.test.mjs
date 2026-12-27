@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 
 import { createReviewServer, GATE1_TPL, GATE2_TPL } from "../scripts/review_server.mjs";
 import { runChecks, OVERLAY_KIT_DEFAULT } from "../scripts/check_env.mjs";
@@ -115,4 +117,22 @@ test("check_env locates bundled assets/overlay-kit and does not require python3"
   assert.ok(names.includes("seek2mp4"));
   const kitCheck = report.checks.find((c) => c.name === "overlay-kit");
   assert.equal(kitCheck.ok, true);
+});
+
+test("CLI scripts run when the skill folder is reached through a symlink", async () => {
+  const skillDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+  await withTempDir((tmp) => {
+    const link = path.join(tmp, "deeptalk-reel-maker");
+    fs.symlinkSync(skillDir, link, "junction");
+    for (const script of [
+      "scripts/check_env.mjs",
+      "scripts/review_server.mjs",
+      "assets/overlay-kit/scripts/build_composition.mjs",
+      "assets/overlay-kit/scripts/render_video.mjs",
+    ]) {
+      const res = spawnSync(process.execPath, [path.join(link, script), "--help"], { encoding: "utf8", timeout: 10000 });
+      assert.equal(res.status, 0, `${script}: ${res.stderr}`);
+      assert.match(res.stdout + res.stderr, /Usage:/, `${script} printed nothing through the symlink`);
+    }
+  });
 });

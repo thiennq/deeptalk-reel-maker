@@ -47,7 +47,7 @@
 
 ### `skills/deeptalk-reel-maker/assets/overlay-kit/` (deterministic & seek-safe)
 - Kiến trúc tách rõ: `src/prng.js` (`Mulberry32`, `Math.imul` hash, `triNoise`), `src/fx-engine.js`, `src/overlay.css`, `src/timeline-driver.js`, `presets.json` (4 preset: `classic`, `moody-vignette`, `soft-ending`, `full-cinema`), `schema.json`, `scripts/build_composition.mjs`, `scripts/render_video.mjs` (`--renderer auto` ưu tiên `seek2mp4`, fallback `hyperframes`).
-- **Unit tests:** **35/35 Node.js tests PASS** (`overlay-kit` + `deeptalk-reel-maker` review server & `check_env.mjs`).
+- **Unit tests:** **37/37 Node.js tests PASS** (`overlay-kit` + `deeptalk-reel-maker` review server & `check_env.mjs`).
 - **Tối ưu dung lượng (`163.25 MiB` → `< 5 MB`, giảm ~97%):**
   - Grain `2×2` tam giác (`spread: 55`, `alpha: 12`, `cadenceFps: 8`) + encode `--crf 22 --max-bitrate 6M --buffer-size 12M --keyframe-interval 2` và pass `--deliver` (`libx264 -preset slow -crf 22 -tune film -maxrate 5M -bufsize 10M -movflags +faststart -b:a 128k`).
 
