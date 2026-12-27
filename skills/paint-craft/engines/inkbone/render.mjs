@@ -2,10 +2,11 @@
 /**
  * engines/inkbone/render.mjs — Pure Render Driver (0 QA logic).
  *
- * Resolves the vendored inkbone release binary (auto-building via cargo when missing or stale),
+ * Resolves the inkbone binary (INKBONE_BIN -> local build -> verified prebuilt cache/download -> cargo fallback),
  * validates canvas aspect ratio, renders .ink scenes to PNG/JPG, and prints a 1-line JSON manifest.
  */
 
+import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -67,8 +68,58 @@ function isBinaryStale(binPath, crateDir) {
   return false;
 }
 
-export function resolveInkboneBinary(crateDir = CRATE_DIR) {
-  const envBin = process.env.INKBONE_BIN;
+function sha256File(filePath) {
+  return crypto.createHash("sha256").update(fs.readFileSync(filePath)).digest("hex");
+}
+
+function sha256Buffer(buf) {
+  return crypto.createHash("sha256").update(buf).digest("hex");
+}
+
+export function getPrebuiltCacheDir(env = process.env, platform = process.platform, homeDir = os.homedir()) {
+  if (env.PAINT_CRAFT_CACHE_DIR) {
+    return path.resolve(env.PAINT_CRAFT_CACHE_DIR);
+  }
+  if (platform === "win32") {
+    return env.LOCALAPPDATA
+      ? path.join(env.LOCALAPPDATA, "paint-craft")
+      : path.join(homeDir, ".cache", "paint-craft");
+  }
+  return env.XDG_CACHE_HOME
+    ? path.join(env.XDG_CACHE_HOME, "paint-craft")
+    : path.join(homeDir, ".cache", "paint-craft");
+}
+
+export function loadReleaseConfig(engineDir = ENGINE_DIR, env = process.env) {
+  const releasePath = path.join(engineDir, "release.json");
+  let config = null;
+  if (fs.existsSync(releasePath)) {
+    const parsed = JSON.parse(fs.readFileSync(releasePath, "utf8"));
+    config = {
+      tag: parsed.tag,
+      baseUrl: typeof parsed.baseUrl === "string" ? parsed.baseUrl.replace(/\/+$/, "") : "",
+      assets: parsed.assets || null,
+    };
+  }
+  if (env.INKBONE_RELEASE_BASE) {
+    const baseUrl = env.INKBONE_RELEASE_BASE.replace(/\/+$/, "");
+    if (config) {
+      return { ...config, baseUrl };
+    }
+    return { tag: env.INKBONE_RELEASE_TAG || "custom", baseUrl, assets: null };
+  }
+  return config;
+}
+
+export async function resolveInkboneBinary(crateDir = CRATE_DIR, options = {}) {
+  const env = options.env || process.env;
+  const platform = options.platform || process.platform;
+  const arch = options.arch || process.arch;
+  const homeDir = options.homeDir || os.homedir();
+  const fetchImpl = options.fetchImpl || globalThis.fetch;
+
+  // 1) Explicit INKBONE_BIN override
+  const envBin = env.INKBONE_BIN;
   if (envBin) {
     const resolved = path.resolve(envBin);
     if (!fs.existsSync(resolved) || !fs.statSync(resolved).isFile()) {
@@ -77,27 +128,110 @@ export function resolveInkboneBinary(crateDir = CRATE_DIR) {
     return resolved;
   }
 
-  const binName = process.platform === "win32" ? "inkbone.exe" : "inkbone";
+  const binName = platform === "win32" ? "inkbone.exe" : "inkbone";
   const binPath = path.join(crateDir, "target", "release", binName);
 
+  // 2) Fresh local compiled binary
   if (!isBinaryStale(binPath, crateDir)) {
     return binPath;
   }
 
-  const cargoCheck = spawnSync("cargo", ["--version"], { stdio: "ignore" });
+  const baseCache = getPrebuiltCacheDir(env, platform, homeDir);
+  const rel = options.releaseConfig !== undefined
+    ? options.releaseConfig
+    : loadReleaseConfig(path.dirname(crateDir), env);
+
+  const platformKey = `${platform}-${arch}`;
+  const asset = rel?.assets
+    ? rel.assets[platformKey] || null
+    : (rel?.baseUrl ? { file: `inkbone-${platform}-${arch}${platform === "win32" ? ".exe" : ""}`, sha256: null } : null);
+
+  let downloadError = null;
+  if (rel?.tag && rel?.baseUrl && asset?.file) {
+    const cachedPath = path.join(baseCache, "inkbone", rel.tag, asset.file);
+    const expectedSha = asset.sha256 ? asset.sha256.toLowerCase() : null;
+
+    // 3) Cached prebuilt binary
+    if (fs.existsSync(cachedPath)) {
+      const valid = !expectedSha || sha256File(cachedPath) === expectedSha;
+      if (valid) {
+        if (platform !== "win32") fs.chmodSync(cachedPath, 0o755);
+        return cachedPath;
+      }
+      fs.rmSync(cachedPath, { force: true });
+    }
+
+    // 4) Auto-download prebuilt binary (fail closed on checksum mismatch)
+    if (env.INKBONE_NO_DOWNLOAD !== "1") {
+      const url = `${rel.baseUrl.replace(/\/+$/, "")}/${asset.file}`;
+      const tmpPath = `${cachedPath}.tmp-${process.pid}-${Date.now()}`;
+      try {
+        const res = await fetchImpl(url, { redirect: "follow", signal: AbortSignal.timeout(60_000) });
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status} ${res.statusText || ""}`.trim());
+        }
+        const buf = Buffer.from(await res.arrayBuffer());
+        if (buf.length === 0) {
+          throw new Error("Downloaded binary is empty");
+        }
+        if (expectedSha) {
+          const actualSha = sha256Buffer(buf);
+          if (actualSha !== expectedSha) {
+            throw new Error(`SHA-256 mismatch (expected ${expectedSha}, got ${actualSha})`);
+          }
+        }
+        fs.mkdirSync(path.dirname(cachedPath), { recursive: true });
+        fs.writeFileSync(tmpPath, buf);
+        if (platform !== "win32") fs.chmodSync(tmpPath, 0o755);
+        fs.renameSync(tmpPath, cachedPath);
+        process.stderr.write(`[inkbone] downloaded ${asset.file}${expectedSha ? " (sha256 verified)" : ""} -> ${cachedPath}\n`);
+        return cachedPath;
+      } catch (err) {
+        fs.rmSync(tmpPath, { force: true });
+        downloadError = `${url}: ${err.message}`;
+        process.stderr.write(`[inkbone] prebuilt download failed (${downloadError}); falling back to cargo build\n`);
+      }
+    }
+  }
+
+  // 5) Fallback to cargo build
+  const cargoCheck = spawnSync("cargo", ["--version"], { stdio: "ignore", env });
   if (cargoCheck.error || cargoCheck.status !== 0) {
+    const hints = [];
+    if (downloadError) hints.push(`prebuilt download failed (${downloadError})`);
+    if (rel?.baseUrl && asset?.file) hints.push(`release asset: ${rel.baseUrl.replace(/\/+$/, "")}/${asset.file}`);
+    const detail = hints.length ? ` [${hints.join("; ")}]` : "";
     throw new Error(
-      `Vendored inkbone binary is missing or outdated at ${binPath}, and \`cargo\` is not available. ` +
+      `Vendored inkbone binary is missing or outdated at ${binPath}, and \`cargo\` is not available.${detail} ` +
       `Install Rust >= 1.88 or set INKBONE_BIN to a prebuilt inkbone binary.`
     );
   }
 
+  let crateWritable = true;
+  try {
+    fs.accessSync(crateDir, fs.constants.W_OK);
+  } catch {
+    crateWritable = false;
+  }
+
   const manifestPath = path.join(crateDir, "Cargo.toml");
-  const build = spawnSync(
-    "cargo",
-    ["build", "--release", "--locked", "--manifest-path", manifestPath],
-    { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }
-  );
+  const args = ["build", "--release", "--locked", "--manifest-path", manifestPath];
+  let outBinPath = binPath;
+  if (!crateWritable) {
+    const targetDir = path.join(baseCache, "inkbone", "target");
+    outBinPath = path.join(targetDir, "release", binName);
+    if (!isBinaryStale(outBinPath, crateDir)) {
+      return outBinPath;
+    }
+    fs.mkdirSync(targetDir, { recursive: true });
+    args.push("--target-dir", targetDir);
+  }
+
+  const build = spawnSync("cargo", args, {
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "pipe"],
+    env,
+  });
   if (build.stdout) process.stderr.write(build.stdout);
   if (build.stderr) process.stderr.write(build.stderr);
   if (build.error) {
@@ -106,10 +240,10 @@ export function resolveInkboneBinary(crateDir = CRATE_DIR) {
   if (build.status !== 0) {
     throw new Error(`cargo build failed (${build.status}) for ${manifestPath}`);
   }
-  if (!fs.existsSync(binPath)) {
-    throw new Error(`cargo build succeeded but binary was not found at ${binPath}`);
+  if (!fs.existsSync(outBinPath)) {
+    throw new Error(`cargo build succeeded but binary was not found at ${outBinPath}`);
   }
-  return binPath;
+  return outBinPath;
 }
 
 function stripHashComments(sourceText) {
@@ -234,7 +368,7 @@ export async function renderScenes({ input, out, width = 1080, height = 1920, on
     throw new Error(`Invalid height: ${height}`);
   }
 
-  const bin = resolveInkboneBinary();
+  const bin = await resolveInkboneBinary();
   const absInput = path.resolve(input);
   const stat = fs.statSync(absInput);
   const jobs = [];

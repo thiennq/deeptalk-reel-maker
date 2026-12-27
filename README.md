@@ -9,7 +9,7 @@ Bộ công cụ và 3 skill khép kín để sản xuất video dọc `9:16` pho
   - `scripts/review_server.mjs` + `templates/gate1_script.tpl.html` + `templates/gate2_slides.tpl.html`: HTTP server nhẹ phục vụ `http://localhost:4173/projects/:slug/gate1` & `/gate2` (tự tải `gate1.json` / `gate2.json` và hỗ trợ lưu feedback trực tiếp).
   - `assets/overlay-kit/`: engine HTML/Canvas tất định (seek-safe) cho HyperFrames & `seek2mp4`, 8 lớp hiệu ứng, 4 preset (`classic`, `moody-vignette`, `soft-ending`, `full-cinema`), builders & render QA (`< 15 MB` + `4×2` contact sheet). Xem [overlay-kit/README.md](skills/deeptalk-reel-maker/assets/overlay-kit/README.md).
 - `skills/deeptalk-art-gen/` — Skill gen bộ ảnh `9:16` nhất quán **2-trong-1**: `image-generator` (agent không có sẵn thì gọi Codex hoặc Antigravity), hoặc vẽ bằng code với `paint-craft` khi user chọn vẽ bằng code hay khi không công cụ gen ảnh nào chạy được. Có 3 preset: `ligne-claire`, `dark-lofi-anime`, `paint-craft` (mở rộng qua `references/styles/_template.md`).
-- `skills/paint-craft/` — Skill vẽ tranh dọc `9:16` hoàn toàn bằng code, chạy offline, 15 phong cách, có kiểm tra chất lượng tự động. Cách cài và giấy phép thư viện: [skills/paint-craft/README.md](skills/paint-craft/README.md).
+- `skills/paint-craft/` — Skill vẽ tranh dọc `9:16` (hỗ trợ `16:9`, `1:1`) hoàn toàn bằng code, chạy offline, 16 phong cách, 2 engine (`p5-nocturne` và `inkbone`, tự tải binary từ GitHub Releases), có kiểm tra chất lượng tự động. Cách cài và giấy phép thư viện: [skills/paint-craft/README.md](skills/paint-craft/README.md).
 - `docs/`:
   - `docs/reference/overlays/` — 9 file đặc tả độc lập bằng tiếng Anh (`*.txt`) cho từng lớp hiệu ứng overlay (`floating-bokeh-fireflies`, `film-grain`, `film-dust-scratches`, `quote-text-overlay`, `watermark`, `vignette`, `fade-to-black`, `hard-cut-transitions`, `smiley-sticker`).
   - `docs/context-and-progress.md` — Ghi chú bối cảnh và tiến độ dự án.
@@ -95,4 +95,4 @@ Mã nguồn dùng giấy phép [MIT](LICENSE). Các thành phần đi kèm giữ
 | Patrick Hand, Dancing Script (`overlay-kit/assets/fonts/`) | SIL OFL 1.1, bản giấy phép nằm cạnh font |
 | GSAP (`overlay-kit/assets/vendor/gsap.min.js`) | [GSAP Standard License](https://gsap.com/standard-license) |
 | Nhạc nền mặc định (`skills/deeptalk-reel-maker/assets/default_bgm.m4a`) | Tác giả repo tự tạo bằng Suno, áp dụng [điều khoản của Suno](https://suno.com/terms) |
-| p5.js, p5.brush (`skills/paint-craft/`) | LGPL-2.1 và MIT, xem `skills/paint-craft/licenses/` |
+| p5.js, p5.brush, inkbone (`skills/paint-craft/`) | LGPL-2.1 và MIT, xem `skills/paint-craft/licenses/` |

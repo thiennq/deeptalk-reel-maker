@@ -5,7 +5,7 @@ Skill giúp AI vẽ tranh 9:16, 16:9 hoặc 1:1 hoàn toàn bằng code, không 
 ## Cài đặt
 
 - Engine `p5-nocturne` (mặc định): cần Node.js, Google Chrome và `ffmpeg`.
-- Engine `inkbone` (Rust CPU, nhanh và tất định): cần thêm Rust >= 1.88 (`cargo`) để tự biên dịch bản release ở lần chạy đầu.
+- Engine `inkbone` (Rust CPU, nhanh và tất định): tự tải bản dựng sẵn (đối chiếu SHA-256, lưu cache tại `~/.cache/paint-craft/`) ở lần chạy đầu — không cần cài Rust; khi offline hoặc dùng nền tảng khác có thể đặt `INKBONE_BIN` hoặc để tự biên dịch bằng Rust >= 1.88 (`cargo`).
 
 Không cần cài gói npm. Đứng trong thư mục này rồi chạy:
 
