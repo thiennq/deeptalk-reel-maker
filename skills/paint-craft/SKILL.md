@@ -1,8 +1,8 @@
 ---
 name: paint-craft
 description: >-
-  Use when generating deterministic, luminous 9:16 vertical paintings in pure
-  code (zero-Vite, zero-Python, 100% offline) with modular art knowledge,
+  Use when generating deterministic, luminous paintings in pure code, vertical
+  9:16 (default), landscape 16:9, or square 1:1 (zero-Vite, zero-Python, 100% offline) with modular art knowledge,
   selectable visual Tastes, multi-engine support (`p5-nocturne`), and automated
   Contrast-Floor QA (`capture.mjs` / `qa.mjs`).
 ---
@@ -16,7 +16,8 @@ A modular, 100%-offline code-painting system separating **Art Brain** (`knowledg
 ### Turn 1 — Route (Read 2 Files)
 1. Read [`SKILL.md`](./SKILL.md) and [`INDEX.md`](./INDEX.md).
 2. Commit a 1-line **Pre-Paint Header** before coding:
-   `Engine | Aesthetic (+ optional Treatment) | Mode (art|reel) | QA Profile | 0–2 Topics`
+   `Engine | Format | Aesthetic (+ optional Treatment) | Mode (art|reel) | QA Profile | 0–2 Topics`
+   - **Format** is `9:16` unless the user asks for landscape (`16:9`) or square (`1:1`). `--mode reel` is always `9:16`.
    - Pick **1 Aesthetic** matching the prompt's true lighting/mood (`dark` or `light` ground — never darken bright/fog prompts in `--mode art`).
    - Optionally add **1 Treatment** (e.g. `broken-light-painterly`) when the prompt calls for hand-drawn/watercolor brushwork.
    - Always include `caption-safe-zone` ONLY when `--mode reel` is requested.
@@ -32,11 +33,13 @@ Read these files in one parallel batch:
 The exemplar and COOKBOOK teach the API only. Take palette, light, weather, and mood from the Taste card, and never copy their colors, fog, rain, or props.
 
 ### Turn 3 — Paint, Render & Verify QA
-1. Write standalone `540×960` (`density: 2` → `1080×1920`) HTML scenes loading `/vendor/p5.min.js`, `/vendor/p5.brush.js`, `/vendor/nocturne-kit.js`. Paint **back-to-front by depth plane** (fire optical `ADD` light at its true plane before foreground occluders; keep `k.paperTooth(...)` LAST ONLY). Zero text, letters, or watermarks.
+1. Pass the Format to `MyPainting.renderScene({ format, ... })`. It sets the logical canvas, and the output is twice that size:
+   `9:16` = `540×960`, `16:9` = `960×540`, `1:1` = `540×540`. Write standalone HTML scenes loading `/vendor/p5.min.js`, `/vendor/p5.brush.js`, `/vendor/nocturne-kit.js`. Paint **back-to-front by depth plane** (fire optical `ADD` light at its true plane before foreground occluders; keep `k.paperTooth(...)` LAST ONLY). Zero text, letters, or watermarks.
 2. Render and run automated QA:
    ```bash
    node ~/.agents/skills/paint-craft/scripts/capture.mjs \
      --dir <dir> \
+     --format <9:16|16:9|1:1> \
      --mode art \
      --qa-profile <taste qa_profile> \
      --contact-sheet <dir>/contact-sheet.jpg

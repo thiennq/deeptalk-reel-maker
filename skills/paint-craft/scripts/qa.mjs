@@ -181,17 +181,20 @@ export function analyzeImageQa(
   };
 }
 
-export async function buildContactSheet(imagePaths, sheetPath) {
+// Thumbnails share one area in every format: 320 px wide at 9:16, 569 px at 16:9.
+const THUMB_SCALE = "scale='round(sqrt(182044*iw/ih)/2)*2':-1";
+
+export async function buildContactSheet(imagePaths, sheetPath, { maxCols = 5 } = {}) {
   if (!imagePaths.length) return null;
   fs.mkdirSync(path.dirname(sheetPath), { recursive: true });
   if (imagePaths.length === 1) {
-    await runAsync(["ffmpeg", "-y", "-v", "error", "-i", imagePaths[0], "-vf", "scale=320:-1", "-q:v", "2", sheetPath]);
+    await runAsync(["ffmpeg", "-y", "-v", "error", "-i", imagePaths[0], "-vf", THUMB_SCALE, "-q:v", "2", sheetPath]);
     return sheetPath;
   }
-  const cols = Math.min(5, imagePaths.length);
+  const cols = Math.min(maxCols, imagePaths.length);
   const inputs = [];
   for (const img of imagePaths) inputs.push("-i", img);
-  const scales = imagePaths.map((_, i) => `[${i}:v]scale=320:-1[s${i}]`).join(";");
+  const scales = imagePaths.map((_, i) => `[${i}:v]${THUMB_SCALE}[s${i}]`).join(";");
   const stackIn = imagePaths.map((_, i) => `[s${i}]`).join("");
   const fc = `${scales};${stackIn}xstack=inputs=${imagePaths.length}:layout=${imagePaths
     .map((_, i) => {

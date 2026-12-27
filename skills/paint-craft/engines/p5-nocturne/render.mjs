@@ -106,7 +106,7 @@ export function startMountServer(sceneDir) {
 async function captureSingleWithServer(chrome, port, htmlName, outPath, { width = 1080, height = 1920, waitMs = 4500 } = {}) {
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "mypaint-"));
   const tmpPng = path.join(tmpDir, "shot.png");
-  const url = `http://127.0.0.1:${port}/${encodeURIComponent(htmlName)}`;
+  const url = `http://127.0.0.1:${port}/${encodeURIComponent(htmlName)}?width=${width}&height=${height}`;
   const t0 = Date.now();
   try {
     const { stderr } = await runAsync([

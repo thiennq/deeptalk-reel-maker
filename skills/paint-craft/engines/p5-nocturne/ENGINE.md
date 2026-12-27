@@ -14,14 +14,15 @@ supported_traits: [chiaroscuro, soft-bokeh, volumetric-beam, wet-specular, soft-
 # Engine: `p5-nocturne` (Hybrid WebGL + p5.brush)
 
 ## Canvas & Depth-Interleaved Contract
-- **Logical space:** `540x960` at `pixelDensity(2)` → `1080x1920` output via `MyPainting.renderScene({ seed, background }, (k) => { ... })`.
+- **Logical space:** `MyPainting.renderScene({ format, seed, background }, (k) => { ... })` at `pixelDensity(2)`: `"9:16"` (default) `540x960` → `1080x1920`; `"16:9"` `960x540` → `1920x1080`; `"1:1"` `540x540` → `1080x1080`. A render whose `--format` differs from the scene fails.
+- **Coordinates:** The template, cookbook, and exemplars use `540x960` numbers. For another format, place everything from `k.W` and `k.H`: a literal `y` above 540 is off the canvas, and a literal width of 540 stops short of the right edge at `16:9`.
 - **Pinned local vendors:** `/vendor/p5.min.js` (`2.3.3`), `/vendor/p5.brush.js` (`2.2.3`), `/vendor/nocturne-kit.js` (zero network fetches).
 - **Depth-plane order:** Paint back-to-front by physical plane — fire optical `ADD` lights (`bokehAdd`, `lightSource`, `glowAdd`) *before* foreground occluders (sills, heroes, lamp brackets). Keep `k.paperTooth(...)` LAST ONLY.
 
 ## 17 Base Math & Low-Level Primitives (Inline Reference)
 | Group | Symbols | Usage |
 | --- | --- | --- |
-| Canvas & PRNG | `W, H, R(a,b), G(m,s), chance(p), mix(h1,h2,t), lerp(a,b,t), clamp(v,lo,hi)` | Deterministic `mulberry32` helpers (`W=540, H=960`) |
+| Canvas & PRNG | `W, H, R(a,b), G(m,s), chance(p), mix(h1,h2,t), lerp(a,b,t), clamp(v,lo,hi)` | Deterministic `mulberry32` helpers (`W, H` follow the format) |
 | Shapes & Paint | `wash(pts, hex, alpha, curv)`, `veil((u,v)=>[x,y], (u,v)=>alpha, hex)`, `radial(x,y,rx,ry,hex,(q)=>alpha)`, `soft(x,y,rx,ry,hex,a)`, `blob(x,y,rx,ry,n,irr,rot)`, `strip(path,w,taper)`, `stroke(path,w,hex,a,taper,curv)`, `dab(x,y,w,h,hex,a)`, `colorAt(stops,t)` | Pure p5 WebGL `BLEND` building blocks. `k` has only the symbols documented here and in the cookbook: no `push`, `translate`, or `rotate`; to tilt a form, rotate its points first. Here `u,v,q` run 0–1 and alpha 0–255. `dab` and `blob` are irregular marks centred on `x,y`; draw windows, doors, boxes, and hulls as `wash` polygons with `curv` 0 |
 
 ## Capability Routing Index (`COOKBOOK.md`)

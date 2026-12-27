@@ -18,6 +18,13 @@ import { parseFlatFrontmatter } from "./frontmatter.mjs";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export const SKILL_ROOT = path.resolve(__dirname, "..");
 
+/** Output pixel size of each picture format. Every engine receives it as --width and --height. */
+export const FORMATS = Object.freeze({
+  "9:16": Object.freeze({ width: 1080, height: 1920 }),
+  "16:9": Object.freeze({ width: 1920, height: 1080 }),
+  "1:1": Object.freeze({ width: 1080, height: 1080 }),
+});
+
 /**
  * Resolve an engine's CLI entrypoint from engines/<id>/ENGINE.md frontmatter (`entrypoint: [...]`),
  * failing closed if ENGINE.md exists without a valid entrypoint array.
@@ -77,8 +84,9 @@ export async function runRenderCli(argv = process.argv.slice(2), skillRoot = SKI
       "out-dir": { type: "string" },
       only: { type: "string" },
       "contact-sheet": { type: "string" },
-      width: { type: "string", default: "1080" },
-      height: { type: "string", default: "1920" },
+      format: { type: "string" },
+      width: { type: "string" },
+      height: { type: "string" },
       "wait-ms": { type: "string", default: "4500" },
       mode: { type: "string", default: "art" },
       "qa-profile": { type: "string", default: "nocturnal" },
@@ -93,8 +101,8 @@ export async function runRenderCli(argv = process.argv.slice(2), skillRoot = SKI
   if (values.help || (!values.html && !values.dir)) {
     console.error(
       "Usage:\n" +
-      "  Single: node render.mjs [--engine p5-nocturne] --html <scene.html> --out <scene.jpg> [--mode art|reel] [--qa-profile nocturnal|balanced|high-key] [--strict-safe-zone] [--json]\n" +
-      "  Batch:  node render.mjs [--engine p5-nocturne] --dir <scenes_dir> [--out-dir <out>] [--only 01,03] [--mode art|reel] [--qa-profile nocturnal|balanced|high-key] [--contact-sheet <sheet.jpg>]"
+      "  Single: node render.mjs [--engine p5-nocturne] --html <scene.html> --out <scene.jpg> [--format 9:16|16:9|1:1] [--mode art|reel] [--qa-profile nocturnal|balanced|high-key] [--strict-safe-zone] [--json]\n" +
+      "  Batch:  node render.mjs [--engine p5-nocturne] --dir <scenes_dir> [--out-dir <out>] [--only 01,03] [--format 9:16|16:9|1:1] [--mode art|reel] [--qa-profile nocturnal|balanced|high-key] [--contact-sheet <sheet.jpg>]"
     );
     return values.help ? 0 : 1;
   }
@@ -107,8 +115,18 @@ export async function runRenderCli(argv = process.argv.slice(2), skillRoot = SKI
     throw new Error(`Unknown --qa-profile "${qaProfile}". Expected: ${Object.keys(QA_PROFILES).join(", ")}`);
   }
 
-  const width = Number.parseInt(values.width, 10);
-  const height = Number.parseInt(values.height, 10);
+  const format = values.format ?? "9:16";
+  if (!Object.hasOwn(FORMATS, format)) {
+    throw new Error(`Unknown --format "${format}". Expected: ${Object.keys(FORMATS).join(", ")}`);
+  }
+  if (values.format && (values.width || values.height)) {
+    throw new Error("Use either --format or --width/--height, not both");
+  }
+  if (values.mode === "reel" && format !== "9:16") {
+    throw new Error(`--mode reel is for 9:16 captions and cannot use --format ${format}`);
+  }
+  const width = values.width ? Number.parseInt(values.width, 10) : FORMATS[format].width;
+  const height = values.height ? Number.parseInt(values.height, 10) : FORMATS[format].height;
   const waitMs = Number.parseInt(values["wait-ms"], 10);
   if (!Number.isFinite(width) || width <= 0) throw new Error(`Invalid --width "${values.width}"`);
   if (!Number.isFinite(height) || height <= 0) throw new Error(`Invalid --height "${values.height}"`);
@@ -152,7 +170,8 @@ export async function runRenderCli(argv = process.argv.slice(2), skillRoot = SKI
   if (values["contact-sheet"]) {
     contactSheet = await buildContactSheet(
       reports.map((r) => r.file),
-      path.resolve(values["contact-sheet"])
+      path.resolve(values["contact-sheet"]),
+      { maxCols: width > height ? 3 : 5 }
     );
   }
 

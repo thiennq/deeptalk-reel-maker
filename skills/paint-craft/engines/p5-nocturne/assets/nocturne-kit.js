@@ -1,7 +1,7 @@
 /**
  * paint-craft v2 — Hybrid 3-Layer Painterly Kit (Zero-Vite, 100% Offline, Deterministic)
  *
- * Logical canvas: 540x960 @ pixelDensity(2) => crisp 1080x1920 vertical 9:16 output.
+ * Logical canvas @ pixelDensity(2): 540x960 (9:16, default), 960x540 (16:9), 540x540 (1:1).
  * Supports BOTH nocturnal chiaroscuro AND luminous pale-slate / dawn / daylight palettes.
  *
  * 3-Layer Rendering Order:
@@ -634,7 +634,7 @@
       }
     }
 
-    function stars(count, yMax = 380, color = "#e4edf9") {
+    function stars(count, yMax = (H * 380) / 960, color = "#e4edf9") {
       for (let i = 0; i < count; i++) {
         const x = R(10, W - 10);
         const y = R(10, yMax);
@@ -752,10 +752,12 @@
 
     // ================= LAYER 3: SUBTLE TACTILE PAPER-TOOTH PASS (p5.brush LAST) =================
 
+    const areaScale = (W * H) / (540 * 960); // default grain counts were tuned on the 9:16 canvas
+
     function paperTooth({
-      count = 900,
+      count = Math.round(900 * areaScale),
       colors = null,
-      granules = 1400,
+      granules = Math.round(1400 * areaScale),
       weight = [0.12, 0.28],
       tone = "dark",
     } = {}) {
@@ -796,10 +798,37 @@
     };
   }
 
-  function renderScene({ seed = 42, background = "#090c14", width = 540, height = 960, density = 2 }, paintFn) {
+  // Logical canvas sizes; at density 2 they match the pixel sizes of scripts/render.mjs --format.
+  const FORMATS = { "9:16": [540, 960], "16:9": [960, 540], "1:1": [540, 540] };
+
+  /** Throws when the render window asks for another size, which would crop the picture or leave a blank band. */
+  function assertRenderSize(search, outW, outH) {
+    const asked = new URLSearchParams(search || "");
+    const w = Number(asked.get("width"));
+    const h = Number(asked.get("height"));
+    if (w && h && (w !== outW || h !== outH)) {
+      throw new Error(`scene canvas is ${outW}x${outH} but the render asked for ${w}x${h}; use the same format in renderScene and --format`);
+    }
+  }
+
+  function renderScene({ seed = 42, background = "#090c14", format = "9:16", width, height, density = 2 }, paintFn) {
+    if (!Object.hasOwn(FORMATS, format)) {
+      throw new Error(`unknown format "${format}"; expected ${Object.keys(FORMATS).join(", ")}`);
+    }
+    width = width || FORMATS[format][0];
+    height = height || FORMATS[format][1];
+    const outW = width * density;
+    const outH = height * density;
+    assertRenderSize(root.location && root.location.search, outW, outH);
+
     root.setup = function () {
       root.pixelDensity(density);
       root.createCanvas(width, height, root.WEBGL);
+      // Inline sizes win over page CSS, so a scene cannot stretch its canvas to another format.
+      for (const el of root.document.querySelectorAll("html, body, canvas")) {
+        el.style.setProperty("width", `${outW}px`, "important");
+        el.style.setProperty("height", `${outH}px`, "important");
+      }
       if (root.brush && typeof root.brush.load === "function") {
         root.brush.load();
         if (typeof root.brush.scaleBrushes === "function") {
@@ -823,6 +852,8 @@
   root.MyPainting = {
     createNocturneKit,
     renderScene,
+    assertRenderSize,
+    FORMATS,
     mulberry32,
   };
 })(typeof globalThis !== "undefined" ? globalThis : window);
