@@ -757,7 +757,6 @@
       colors = null,
       granules = 1400,
       weight = [0.12, 0.28],
-      brushName = "2H",
       tone = "dark",
     } = {}) {
       // v2.1: near-ground tones & fine grain felt rather than counted (no white snow on dark skies or black pepper on pale fog).
@@ -773,19 +772,14 @@
           R(granAlpha[0], granAlpha[1])
         );
       }
-      // "clean" skips brush fibers, which read as scratches on saturated skies and flat sunlit planes.
-      if (tone !== "clean" && brush && typeof brush.set === "function") {
-        brush.noFill();
-        const perColor = Math.max(1, Math.floor(count / palette.length));
-        for (const c of palette) {
-          brush.set(brushName, c, R(weight[0], weight[1]));
-          for (let i = 0; i < perColor; i++) {
-            const x = R(W), y = R(H);
-            const a = R(6.283), l = R(1.0, 3.6);
-            brush.line(x, y, x + Math.cos(a) * l, y + Math.sin(a) * l);
-          }
+      // Fibers are faint slivers of wash: p5.brush pencil lines this short leave one dark dot each.
+      // "clean" skips them, because they read as scratches on saturated skies and flat sunlit planes.
+      if (tone !== "clean") {
+        for (let i = 0; i < count; i++) {
+          const x = R(W), y = R(H), a = R(6.283), l = R(1.0, 3.6), w = 0.4;
+          const dx = Math.cos(a) * l, dy = Math.sin(a) * l, nx = -Math.sin(a) * w, ny = Math.cos(a) * w;
+          wash([[x, y], [x + dx, y + dy], [x + dx + nx, y + dy + ny], [x + nx, y + ny]], palette[i % palette.length], 65 * R(weight[0], weight[1])); // weight sets how strongly a fiber shows
         }
-        brush.noStroke();
       }
     }
 
