@@ -58,4 +58,5 @@ Mã nguồn dùng giấy phép [MIT](LICENSE). Các thành phần đi kèm giữ
 | --- | --- |
 | Patrick Hand, Dancing Script (`overlay-kit/assets/fonts/`) | SIL OFL 1.1, bản giấy phép nằm cạnh font |
 | GSAP (`overlay-kit/assets/vendor/gsap.min.js`) | [GSAP Standard License](https://gsap.com/standard-license) |
+| Nhạc nền mặc định (`skills/deeptalk-reel-maker/assets/default_bgm.m4a`) | Tác giả repo tự tạo bằng Suno, áp dụng [điều khoản của Suno](https://suno.com/terms) |
 | p5.js, p5.brush (`skills/paint-craft/`) | LGPL-2.1 và MIT, xem `skills/paint-craft/licenses/` |
